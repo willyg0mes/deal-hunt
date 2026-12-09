@@ -280,27 +280,17 @@ function isEnglishText($text) {
                     </div>
                     
                     <!-- Preços e Loja -->
-                    <div class="bg-black/20 dark:bg-black/40 rounded-xl p-6 border border-gray-600/30">
-                        <div class="flex flex-wrap items-center gap-3 mb-4">
-                            @if($game->isCurrentlyFree())
-                                <span class="text-3xl font-bold text-green-400 dark:text-green-300">Grátis</span>
-                                @if($game->isTemporarilyFreeActive())
-                                    <span class="bg-sky-600 text-white px-3 py-1 rounded-lg text-sm font-bold">Grátis agora (Steam)</span>
-                                @elseif($game->is_free_permanently)
-                                    <span class="bg-emerald-700 text-white px-3 py-1 rounded-lg text-sm font-bold">Free to Play</span>
-                                @endif
-                            @else
-                                <span class="text-3xl font-bold text-green-400 dark:text-green-300">
-                                    <x-price :price="$game->sale_price" />
+                    <div class="dh-panel mb-0 rounded-2xl p-6">
+                        <div class="mb-4 flex flex-wrap items-center gap-3">
+                            <x-price-block :game="$game" size="lg" />
+                            @if($game->isTemporarilyFreeActive())
+                                <span class="rounded-lg bg-sky-600 px-3 py-1 text-sm font-bold text-white">Grátis agora (Steam)</span>
+                            @elseif($game->is_free_permanently)
+                                <span class="rounded-lg bg-emerald-700 px-3 py-1 text-sm font-bold text-white">Free to Play</span>
+                            @elseif($game->normal_price > $game->sale_price)
+                                <span class="rounded-lg bg-rose-600 px-3 py-1 text-sm font-bold text-white">
+                                    Economia: <x-price :price="$game->normal_price - $game->sale_price" />
                                 </span>
-                                @if($game->normal_price > $game->sale_price)
-                                    <span class="text-xl text-gray-400 dark:text-gray-500 line-through">
-                                        <x-price :price="$game->normal_price" />
-                                    </span>
-                                    <span class="bg-red-600 dark:bg-red-500 text-white px-3 py-1 rounded-lg font-bold">
-                                        Economia: <x-price :price="$game->normal_price - $game->sale_price" />
-                                    </span>
-                                @endif
                             @endif
                         </div>
                         
@@ -329,7 +319,7 @@ function isEnglishText($text) {
                         <!-- Botões de Ação -->
                         <div class="flex flex-col gap-3">
                             <a href="{{ $game->best_url }}" target="_blank" rel="noopener noreferrer"
-                                class="bg-red-600 hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-800 text-white font-semibold px-6 py-3 rounded-lg shadow transition text-center flex items-center justify-center gap-2">
+                                class="dh-btn-primary flex items-center justify-center gap-2 !px-6 !py-3 text-center">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                                 </svg>

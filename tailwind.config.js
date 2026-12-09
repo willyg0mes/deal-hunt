@@ -13,30 +13,41 @@ export default {
     theme: {
         extend: {
             colors: {
-                // Cores customizadas para o tema
                 primary: {
-                    50: '#fef2f2',
-                    100: '#fee2e2', 
-                    500: '#ef4444',
-                    600: '#dc2626',
-                    700: '#b91c1c',
-                    800: '#991b1b',
-                    900: '#7f1d1d',
+                    50: '#fff1f2',
+                    100: '#ffe4e6',
+                    500: '#f43f5e',
+                    600: '#e11d48',
+                    700: '#be123c',
+                    800: '#9f1239',
+                    900: '#881337',
+                },
+                hunt: {
+                    bg: '#0c0a0a',
+                    panel: '#1c1414',
+                    accent: '#e11d48',
+                    deep: '#be123c',
                 },
                 dark: {
-                    50: '#f8fafc',
-                    100: '#f1f5f9',
-                    200: '#e2e8f0',
-                    300: '#cbd5e1',
-                    400: '#94a3b8',
-                    500: '#64748b',
-                    600: '#475569',
-                    700: '#334155',
-                    800: '#1e293b',
-                    900: '#0f172a',
-                    950: '#020617',
+                    50: '#fafaf9',
+                    100: '#f5f5f4',
+                    200: '#e7e5e4',
+                    300: '#d6d3d1',
+                    400: '#a8a29e',
+                    500: '#78716c',
+                    600: '#57534e',
+                    700: '#44403c',
+                    800: '#292524',
+                    900: '#1c1917',
+                    950: '#0c0a09',
                 }
-            }
+            },
+            fontFamily: {
+                sans: ['Montserrat', ...defaultTheme.fontFamily.sans],
+            },
+            transitionTimingFunction: {
+                hunt: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            },
         },
     },
 

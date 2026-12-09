@@ -7,8 +7,8 @@
 @section('content')
 <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-8">
     <div class="mb-6">
-        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Jogos gratuitos</h1>
-        <p class="text-sm text-gray-400 mt-1">Free-to-play permanente e promoções Steam grátis agora</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Jogos gratuitos</h1>
+        <p class="mt-1 text-sm text-stone-400">Free-to-play permanente e promoções Steam grátis agora</p>
     </div>
 
     @include('partials.games-filters', [

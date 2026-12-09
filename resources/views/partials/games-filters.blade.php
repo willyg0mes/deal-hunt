@@ -15,8 +15,8 @@
     $showDiscount = $showDiscount ?? true;
     $showPrice = $showPrice ?? true;
     $stores = $stores ?? ($storeNames ?? collect());
-    $inputClass = 'w-full bg-gray-800/80 border border-gray-600/80 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500/80 focus:border-transparent';
-    $labelClass = 'block text-xs font-medium text-gray-400 mb-1';
+    $inputClass = 'dh-input';
+    $labelClass = 'mb-1 block text-xs font-medium text-stone-400';
 @endphp
 
 @if($ajax)
@@ -71,13 +71,13 @@
     }"
     class="mb-6"
 >
-    <div class="rounded-xl border border-gray-700/60 bg-gradient-to-br from-gray-900/90 to-gray-800/60 p-4 sm:p-5 shadow-lg shadow-black/30">
-        <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+    <div class="dh-panel p-4 sm:p-5">
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h2 class="text-lg font-bold text-white tracking-tight">Explorar ofertas</h2>
-                <p class="text-xs text-gray-400 mt-0.5">Busca, loja, categoria, preço e ordenação</p>
+                <h2 class="text-lg font-extrabold tracking-tight text-white">Explorar ofertas</h2>
+                <p class="mt-0.5 text-xs text-stone-400">Busca, loja, categoria, preço e ordenação</p>
             </div>
-            <button type="button" @click="clearFilters()" class="text-xs text-gray-400 hover:text-white underline-offset-2 hover:underline">
+            <button type="button" @click="clearFilters()" class="text-xs text-stone-400 underline-offset-2 hover:text-white hover:underline">
                 Limpar filtros
             </button>
         </div>
@@ -156,7 +156,7 @@
     </div>
 </div>
 @else
-<form method="GET" action="{{ $action }}" class="mb-6 rounded-xl border border-gray-700/60 bg-gradient-to-br from-gray-900/90 to-gray-800/60 p-4 sm:p-5 shadow-lg shadow-black/30">
+<form method="GET" action="{{ $action }}" class="dh-panel mb-6 p-4 sm:p-5">
     <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
             <h2 class="text-lg font-bold text-white tracking-tight">Filtros</h2>
@@ -228,7 +228,7 @@
             Só grátis
         </label>
         @endif
-        <button type="submit" class="ml-auto bg-red-600 hover:bg-red-700 text-white font-semibold px-5 py-2 rounded-lg text-sm transition">
+        <button type="submit" class="dh-btn-primary ml-auto !px-5 !py-2">
             Aplicar filtros
         </button>
     </div>

@@ -26,7 +26,7 @@ $unreadBadge = '0';
 @endphp
 
 
-<nav x-data="{ open: false }" class="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-gray-900 via-red-900 to-red-700 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 border-b-2 border-red-700 dark:border-gray-600 shadow-lg">
+<nav x-data="{ open: false }" class="fixed top-0 left-0 right-0 z-50 border-b border-rose-500/25 bg-gradient-to-r from-stone-950 via-rose-950 to-rose-800 shadow-[0_10px_30px_rgba(0,0,0,0.35)] backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16">
             <!-- Logo -->

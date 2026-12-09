@@ -201,19 +201,17 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="font-sans antialiased min-h-screen bg-gradient-to-br from-gray-900 via-red-900 to-red-800 dark:from-black dark:via-gray-900 dark:to-black text-white transition-colors duration-300">
-        <div class="min-h-screen flex flex-col overflow-x-hidden relative">
+<body class="dh-shell font-sans">
+        <div class="relative flex min-h-screen flex-col overflow-x-hidden">
             @include('layouts.navigation')
 
             <div class="flex flex-1 overflow-hidden">
-            <!-- Menu Lateral Desktop - Parte do layout normal -->
             @auth
-            <aside class="w-64 bg-gray-800/50 dark:bg-gray-900/70 backdrop-blur-sm border-r border-gray-700/50 dark:border-gray-600/50 flex-shrink-0 hidden lg:block overflow-y-auto">
+            <aside class="hidden w-64 shrink-0 overflow-y-auto border-r border-rose-500/10 bg-stone-950/50 backdrop-blur-sm lg:block">
                 @include('layouts.sidebar')
             </aside>
             @endauth
 
-            <!-- Conteúdo Principal -->
             <main class="flex-1 overflow-x-hidden @auth xl:ml-0 @endauth">
                 @yield('content')
             </main>
