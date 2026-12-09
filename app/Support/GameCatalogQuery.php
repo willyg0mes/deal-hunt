@@ -48,6 +48,13 @@ class GameCatalogQuery
         if ($allowFreeScope && $request->input('free') === '1') {
             $query->where(function (Builder $q): void {
                 $q->where('is_free_permanently', true)
+                    ->orWhere(function (Builder $temp): void {
+                        $temp->where('is_free_temporarily', true)
+                            ->where(function (Builder $until): void {
+                                $until->whereNull('free_temporary_until')
+                                    ->orWhere('free_temporary_until', '>', now());
+                            });
+                    })
                     ->orWhere('sale_price', '<=', 0);
             });
         }

@@ -8,6 +8,56 @@
 <!-- Sistema de Notificações Customizado -->
 <div id="notification-container" class="fixed top-4 right-4 z-50 space-y-3 max-w-lg"></div>
 
+@isset($opsStats)
+<div class="bg-white p-6 rounded-xl shadow-sm border border-sky-100 mb-8">
+    <h3 class="text-lg font-semibold text-gray-900 mb-4">Ops — Steam & notificações</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+        <div>
+            <p class="text-xs text-gray-500">Free permanente</p>
+            <p class="text-xl font-bold text-gray-900">{{ number_format($opsStats['free_permanent']) }}</p>
+        </div>
+        <div>
+            <p class="text-xs text-gray-500">Free temp Steam</p>
+            <p class="text-xl font-bold text-sky-700">{{ number_format($opsStats['free_temporary']) }}</p>
+        </div>
+        <div>
+            <p class="text-xs text-gray-500">Sem Steam AppID</p>
+            <p class="text-xl font-bold text-orange-700">{{ number_format($opsStats['without_steam_id']) }}</p>
+        </div>
+        <div>
+            <p class="text-xs text-gray-500">Notificações não lidas</p>
+            <p class="text-xl font-bold text-red-700">{{ number_format($opsStats['unread_notifications']) }}</p>
+        </div>
+    </div>
+    <p class="text-xs text-gray-500 mb-3">
+        Último sync Steam free:
+        <span class="font-medium text-gray-700">{{ $opsStats['last_steam_sync'] ?? 'nunca' }}</span>
+        @if(!empty($opsStats['last_steam_sync_stats']))
+            · importados {{ $opsStats['last_steam_sync_stats']['imported'] ?? 0 }},
+            atualizados {{ $opsStats['last_steam_sync_stats']['updated'] ?? 0 }},
+            limpos {{ $opsStats['last_steam_sync_stats']['cleared'] ?? 0 }}
+        @endif
+    </p>
+    @if($opsStats['top_unread_users']->isNotEmpty())
+        <div class="text-sm text-gray-700">
+            <p class="font-medium mb-1">Usuários com mais não lidas</p>
+            <ul class="space-y-1">
+                @foreach($opsStats['top_unread_users'] as $row)
+                    <li class="flex justify-between gap-2 border-b border-gray-100 py-1">
+                        <span>{{ $row->name }} <span class="text-gray-400 text-xs">{{ $row->email }}</span></span>
+                        <span class="font-semibold text-red-600">{{ $row->unread_count }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+    <div class="mt-4 flex flex-wrap gap-2">
+        <a href="{{ route('admin.controls') }}" class="text-sm px-3 py-1.5 rounded-md bg-sky-600 text-white hover:bg-sky-700">Controles / Sync Steam</a>
+        <a href="{{ route('admin.free-games.index', ['filter' => 'temp_free']) }}" class="text-sm px-3 py-1.5 rounded-md bg-white border border-sky-200 text-sky-800 hover:bg-sky-50">Ver free temp</a>
+    </div>
+</div>
+@endisset
+
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
     <!-- Card: Total de Jogos -->
     <div class="bg-white p-6 rounded-xl shadow-sm border border-red-100 hover:shadow-lg hover:border-red-200 transition-all duration-200">

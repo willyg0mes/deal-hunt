@@ -26,16 +26,27 @@ class HomeController extends Controller
 
         $topGames = Game::valid()
             ->where('discount_percent', '>', 0)
+            ->where(function ($q) {
+                $q->where('is_free_temporarily', false)->orWhereNull('is_free_temporarily');
+            })
             ->orderByDesc('discount_percent')
             ->orderBy('sale_price')
             ->take(15)
             ->get();
+
+        $freeNowGames = Game::with('categories')
+            ->activeFree()
+            ->temporarilyFree()
+            ->orderByDesc('steam_price_checked_at')
+            ->take(8)
+            ->get();
+
         $categories = Category::orderBy('name')->get();
 
         if ($request->ajax()) {
             return view('partials.games-list', compact('games'))->render();
         }
 
-        return view('home', compact('games', 'storeNames', 'topGames', 'categories'));
+        return view('home', compact('games', 'storeNames', 'topGames', 'categories', 'freeNowGames'));
     }
 }

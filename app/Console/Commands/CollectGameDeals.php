@@ -105,21 +105,45 @@ class CollectGameDeals extends Command
                 
                 $dealUrl = 'https://www.cheapshark.com/redirect?dealID=' . $deal['dealID'];
 
+                $protected = Game::query()
+                    ->where(function ($q) use ($deal) {
+                        $q->where('external_id', $deal['dealID']);
+                        if (! empty($deal['steamAppID'])) {
+                            $q->orWhere('steam_app_id', (int) $deal['steamAppID']);
+                        }
+                        $q->orWhere('title', $deal['title']);
+                    })
+                    ->get()
+                    ->first(fn (Game $g) => $g->isTemporarilyFreeActive());
+
+                if ($protected) {
+                    if (! empty($deal['steamAppID']) && ! $protected->steam_app_id) {
+                        $protected->update(['steam_app_id' => (int) $deal['steamAppID']]);
+                    }
+                    continue;
+                }
+
+                $payload = [
+                    'title' => $deal['title'],
+                    'image' => \App\Support\CheapShark::thumbUrl($deal['thumb'] ?? null) ?? 'https://placehold.co/460x215/1a1a1a/ffffff?text=Game',
+                    'store' => $deal['storeID'],
+                    'store_name' => $storeMap[$deal['storeID']] ?? 'Loja Desconhecida',
+                    'normal_price' => $deal['normalPrice'],
+                    'sale_price' => $deal['salePrice'],
+                    'discount_percent' => intval($deal['savings']),
+                    'deal_ends_at' => now()->addDays(7), // 7 dias para dar tempo de ver a oferta
+                    'external_id' => $deal['dealID'],
+                    'deal_url' => $dealUrl,
+                    'is_active' => true,
+                ];
+
+                if (! empty($deal['steamAppID'])) {
+                    $payload['steam_app_id'] = (int) $deal['steamAppID'];
+                }
+
                 $game = Game::updateOrCreate(
                     ['external_id' => $deal['dealID']],
-                    [
-                        'title' => $deal['title'],
-                        'image' => \App\Support\CheapShark::thumbUrl($deal['thumb'] ?? null) ?? 'https://placehold.co/460x215/1a1a1a/ffffff?text=Game',
-                        'store' => $deal['storeID'],
-                        'store_name' => $storeMap[$deal['storeID']] ?? 'Loja Desconhecida',
-                        'normal_price' => $deal['normalPrice'],
-                        'sale_price' => $deal['salePrice'],
-                        'discount_percent' => intval($deal['savings']),
-                        'deal_ends_at' => now()->addDays(7), // 7 dias para dar tempo de ver a oferta
-                        'external_id' => $deal['dealID'],
-                        'deal_url' => $dealUrl,
-                        'is_active' => true,
-                    ]
+                    $payload
                 );
 
                 if ($game->wasRecentlyCreated) {

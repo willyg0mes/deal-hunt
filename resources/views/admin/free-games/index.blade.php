@@ -1,54 +1,33 @@
 @extends('admin.layout')
 
 @section('title', 'Gerenciar Jogos Gratuitos')
-@section('header', 'Jogos Gratuitos Permanentes')
-@section('description', 'Gerencie jogos que são gratuitos permanentes')
+@section('header', 'Jogos Gratuitos')
+@section('description', 'Gratuitos permanentes (F2P) e temporários (Steam promo)')
 
 @section('content')
 <div id="notification-container" class="fixed top-4 right-4 z-50 space-y-3 max-w-lg"></div>
 
 <!-- Estatísticas -->
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-        <div class="flex items-center">
-            <div class="p-2 bg-blue-100 rounded-lg">
-                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                </svg>
-            </div>
-            <div class="ml-4">
-                <p class="text-sm font-medium text-gray-600">Total de Jogos</p>
-                <p class="text-2xl font-semibold text-gray-900">{{ number_format($stats['total']) }}</p>
-            </div>
-        </div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+        <p class="text-sm font-medium text-gray-600">Total</p>
+        <p class="text-2xl font-semibold text-gray-900">{{ number_format($stats['total']) }}</p>
     </div>
-
-    <div class="bg-white p-6 rounded-xl shadow-sm border border-green-200">
-        <div class="flex items-center">
-            <div class="p-2 bg-green-100 rounded-lg">
-                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-            </div>
-            <div class="ml-4">
-                <p class="text-sm font-medium text-gray-600">Gratuitos Permanentes</p>
-                <p class="text-2xl font-semibold text-gray-900">{{ number_format($stats['free_permanent']) }}</p>
-            </div>
-        </div>
+    <div class="bg-white p-5 rounded-xl shadow-sm border border-green-200">
+        <p class="text-sm font-medium text-gray-600">Permanentes</p>
+        <p class="text-2xl font-semibold text-gray-900">{{ number_format($stats['free_permanent']) }}</p>
     </div>
-
-    <div class="bg-white p-6 rounded-xl shadow-sm border border-yellow-200">
-        <div class="flex items-center">
-            <div class="p-2 bg-yellow-100 rounded-lg">
-                <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/>
-                </svg>
-            </div>
-            <div class="ml-4">
-                <p class="text-sm font-medium text-gray-600">Com Preço Zero</p>
-                <p class="text-2xl font-semibold text-gray-900">{{ number_format($stats['price_zero']) }}</p>
-            </div>
-        </div>
+    <div class="bg-white p-5 rounded-xl shadow-sm border border-sky-200">
+        <p class="text-sm font-medium text-gray-600">Temp. Steam</p>
+        <p class="text-2xl font-semibold text-gray-900">{{ number_format($stats['free_temporary'] ?? 0) }}</p>
+    </div>
+    <div class="bg-white p-5 rounded-xl shadow-sm border border-yellow-200">
+        <p class="text-sm font-medium text-gray-600">Preço zero</p>
+        <p class="text-2xl font-semibold text-gray-900">{{ number_format($stats['price_zero']) }}</p>
+    </div>
+    <div class="bg-white p-5 rounded-xl shadow-sm border border-orange-200">
+        <p class="text-sm font-medium text-gray-600">Sem Steam AppID</p>
+        <p class="text-2xl font-semibold text-gray-900">{{ number_format($stats['without_steam_id'] ?? 0) }}</p>
     </div>
 </div>
 
@@ -89,8 +68,10 @@
                     class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 <option value="">Todos os jogos</option>
                 <option value="free" {{ request('filter') == 'free' ? 'selected' : '' }}>Gratuitos permanentes</option>
+                <option value="temp_free" {{ request('filter') == 'temp_free' ? 'selected' : '' }}>Free temporário (Steam)</option>
                 <option value="not_free" {{ request('filter') == 'not_free' ? 'selected' : '' }}>Não gratuitos</option>
                 <option value="price_zero" {{ request('filter') == 'price_zero' ? 'selected' : '' }}>Com preço zero</option>
+                <option value="no_steam_id" {{ request('filter') == 'no_steam_id' ? 'selected' : '' }}>Sem Steam AppID</option>
             </select>
         </div>
         
@@ -155,12 +136,24 @@
                             <td class="px-6 py-4 whitespace-nowrap">
                                 @if($game->is_free_permanently)
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                        ✅ Gratuito Permanente
+                                        Gratuito permanente
                                     </span>
                                     @if($game->free_since)
                                         <div class="text-xs text-gray-500 mt-1">
                                             Desde {{ $game->free_since->format('d/m/Y') }}
                                         </div>
+                                    @endif
+                                @elseif($game->isTemporarilyFreeActive())
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800">
+                                        Grátis agora (Steam)
+                                    </span>
+                                    @if($game->free_temporary_until)
+                                        <div class="text-xs text-gray-500 mt-1">
+                                            Até {{ $game->free_temporary_until->format('d/m H:i') }}
+                                        </div>
+                                    @endif
+                                    @if($game->steam_app_id)
+                                        <div class="text-xs text-gray-400">AppID {{ $game->steam_app_id }}</div>
                                     @endif
                                 @else
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">

@@ -46,21 +46,23 @@ class NotificationController extends Controller
         return response()->json(['success' => true]);
     }
 
-    // Para testar as notificações (remove em produção)
     public function testNotification(Request $request)
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        if (! Auth::user()->is_admin || ! app()->environment(['local', 'testing'])) {
+            return response()->json(['error' => 'Forbidden'], 403);
         }
 
         $notification = Notification::create([
             'user_id' => Auth::id(),
             'game_id' => null,
-            'message' => $request->input('message', '🧨 Oferta teste chegou! Jogo com desconto especial disponível por tempo limitado!'),
+            'message' => $request->input('message', 'Oferta teste — disponível só em ambiente local.'),
             'read' => false,
         ]);
 
-        // Disparar evento para WebSocket
         event(new NewNotification($notification, Auth::user()));
 
         return response()->json([

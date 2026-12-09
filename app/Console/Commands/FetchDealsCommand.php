@@ -121,6 +121,14 @@ class FetchDealsCommand extends Command
                 ];
 
                 if ($existingGame) {
+                    // Free temporário Steam vence CheapShark enquanto a flag estiver ativa
+                    if ($existingGame->isTemporarilyFreeActive()) {
+                        if (! empty($deal['steamAppID']) && ! $existingGame->steam_app_id) {
+                            $existingGame->update(['steam_app_id' => (int) $deal['steamAppID']]);
+                        }
+                        continue;
+                    }
+
                     // Sempre renova validade/preço — deals expirados voltam ao catálogo
                     if (empty($existingGame->image) || str_contains((string) $existingGame->image, 'placeholder')) {
                         $cacheKey = 'rawg_image_'.md5($deal['title']);
@@ -128,6 +136,10 @@ class FetchDealsCommand extends Command
                             return $this->rawgService->getBestGameImage($deal['title']);
                         });
                         $payload['image'] = $bestImage ?: \App\Support\CheapShark::thumbUrl($deal['thumb'] ?? null);
+                    }
+
+                    if (! empty($deal['steamAppID'])) {
+                        $payload['steam_app_id'] = (int) $deal['steamAppID'];
                     }
 
                     $existingGame->update($payload);
@@ -140,6 +152,10 @@ class FetchDealsCommand extends Command
                 $bestImage = cache()->remember($cacheKey, 3600, function () use ($deal) {
                     return $this->rawgService->getBestGameImage($deal['title']);
                 });
+
+                if (! empty($deal['steamAppID'])) {
+                    $payload['steam_app_id'] = (int) $deal['steamAppID'];
+                }
 
                 // Criar novo jogo
                 $game = Game::create(array_merge($payload, [

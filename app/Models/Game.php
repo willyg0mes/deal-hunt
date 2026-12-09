@@ -21,6 +21,7 @@ class Game extends Model
         'deal_ends_at',
         'description',
         'external_id',
+        'steam_app_id',
         'release_date',
         'developer',
         'metacritic',
@@ -28,8 +29,11 @@ class Game extends Model
         'resolved_url',
         'is_active',
         'is_free_permanently',
+        'is_free_temporarily',
         'free_since',
-        'free_description'
+        'free_temporary_until',
+        'steam_price_checked_at',
+        'free_description',
     ];
 
     protected $casts = [
@@ -39,9 +43,13 @@ class Game extends Model
         'sale_price' => 'decimal:2',
         'discount_percent' => 'integer',
         'metacritic' => 'integer',
+        'steam_app_id' => 'integer',
         'is_active' => 'boolean',
         'is_free_permanently' => 'boolean',
+        'is_free_temporarily' => 'boolean',
         'free_since' => 'datetime',
+        'free_temporary_until' => 'datetime',
+        'steam_price_checked_at' => 'datetime',
     ];
 
     public function categories()
@@ -134,11 +142,50 @@ class Game extends Model
     }
 
     /**
-     * Scope para jogos gratuitos ativos
+     * Scope para free temporário ainda vigente (Steam promo / weekend).
+     */
+    public function scopeTemporarilyFree($query)
+    {
+        return $query->where('is_free_temporarily', true)
+            ->where(function ($q) {
+                $q->whereNull('free_temporary_until')
+                    ->orWhere('free_temporary_until', '>', now());
+            });
+    }
+
+    /**
+     * Scope para jogos gratuitos ativos (permanente ou temporário)
      */
     public function scopeActiveFree($query)
     {
-        return $query->free()->active();
+        return $query->active()->where(function ($q) {
+            $q->where('is_free_permanently', true)
+                ->orWhere(function ($temp) {
+                    $temp->where('is_free_temporarily', true)
+                        ->where(function ($until) {
+                            $until->whereNull('free_temporary_until')
+                                ->orWhere('free_temporary_until', '>', now());
+                        });
+                });
+        });
+    }
+
+    public function isTemporarilyFreeActive(): bool
+    {
+        if (! $this->is_free_temporarily) {
+            return false;
+        }
+
+        if ($this->free_temporary_until && $this->free_temporary_until->isPast()) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public function isCurrentlyFree(): bool
+    {
+        return (bool) $this->is_free_permanently || $this->isTemporarilyFreeActive();
     }
 
     /**

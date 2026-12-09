@@ -8,6 +8,7 @@ $recentNotifications = collect();
 
 if (Auth::check()) {
 $unreadCount = Auth::user()->notifications()->where('read', false)->count();
+$unreadBadge = $unreadCount > 99 ? '99+' : (string) $unreadCount;
 $recentNotifications = Auth::user()
 ->notifications()
 ->orderByDesc('created_at')
@@ -19,6 +20,8 @@ if ($date->isToday()) return 'Hoje';
 if ($date->isYesterday()) return 'Ontem';
 return $date->format('d/m/Y');
 });
+} else {
+$unreadBadge = '0';
 }
 @endphp
 
@@ -86,7 +89,19 @@ return $date->format('d/m/Y');
                             <a href="{{ route('notifications.index') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                                 <span>🔔</span>
                                 <span>Notificações</span>
+                                @if ($unreadCount > 0)
+                                    <span class="ml-auto bg-red-600 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5">{{ $unreadBadge }}</span>
+                                @endif
                             </a>
+                            @if ($unreadCount > 0 || Auth::user()->notifications()->exists())
+                            <form method="POST" action="{{ route('notifications.destroyAll') }}" class="px-2 py-1" onsubmit="return confirm('Limpar todas as notificações?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="w-full text-left text-xs text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 px-2 py-1.5 rounded transition-colors">
+                                    Limpar todas as notificações
+                                </button>
+                            </form>
+                            @endif
                             <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                                 <span>👤</span>
                                 <span>Perfil</span>
@@ -200,7 +215,7 @@ return $date->format('d/m/Y');
                             </svg>
                             Notificações
                             @if ($unreadCount > 0)
-                            <span class="ml-auto bg-red-600 dark:bg-red-500 text-white text-xs font-bold rounded-full px-2 py-1">{{ $unreadCount }}</span>
+                            <span class="ml-auto bg-red-600 dark:bg-red-500 text-white text-xs font-bold rounded-full px-2 py-1">{{ $unreadBadge }}</span>
                             @endif
                         </a>
 

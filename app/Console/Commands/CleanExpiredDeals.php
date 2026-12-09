@@ -26,6 +26,16 @@ class CleanExpiredDeals extends Command
             ->where(function ($q) {
                 $q->where('is_free_permanently', false)->orWhereNull('is_free_permanently');
             })
+            // Não apagar/desativar free temp Steam ainda vigente
+            ->where(function ($q) {
+                $q->where('is_free_temporarily', false)
+                    ->orWhereNull('is_free_temporarily')
+                    ->orWhere(function ($temp) {
+                        $temp->where('is_free_temporarily', true)
+                            ->whereNotNull('free_temporary_until')
+                            ->where('free_temporary_until', '<', now());
+                    });
+            })
             ->when(! $shouldDelete, fn ($q) => $q->where('is_active', true));
 
         $expiredCount = (clone $expiredQuery)->count();

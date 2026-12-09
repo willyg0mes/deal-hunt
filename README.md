@@ -85,15 +85,18 @@ Docker/Coolify: veja `ENV_DOCKER_EXAMPLE.md` e `DEPLOY_COOLIFY.md`.
 php artisan collect:deals
 php artisan games:fetch-deals
 php artisan games:fetch-free
+php artisan games:sync-steam-free          # free weekends / 100% off Steam BR
+php artisan games:sync-steam-free --catalog
 
 # Manutenção
 php artisan deals:clean-expired
 php artisan games:update-images
 php artisan games:translate
 php artisan currency:update-rates
+php artisan notifications:prune --read --older-than=30
 
-# Notificações
-php artisan notification:game-promotions
+# Notificações (somente wishlist)
+php artisan notification:game-promotions --min-discount=30
 ```
 
 Worker de filas:

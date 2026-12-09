@@ -338,6 +338,8 @@ class SteamStoreService
 
         $descriptionHtml = $data['detailed_description'] ?? ($data['about_the_game'] ?? '');
         $shortHtml = $data['short_description'] ?? '';
+        $priceOverview = is_array($data['price_overview'] ?? null) ? $data['price_overview'] : [];
+        $isFreeFlag = (bool) ($data['is_free'] ?? false);
 
         return [
             'source' => 'steam',
@@ -365,6 +367,164 @@ class SteamStoreService
             ],
             'background_image' => $data['header_image'] ?? Game::steamHeaderUrl($appId),
             'playtime' => null,
+            'is_free' => $isFreeFlag,
+            'price_overview' => $priceOverview,
+            'is_temporarily_free' => $this->isTemporarilyFree($data),
+            'steam_final_cents' => isset($priceOverview['final']) ? (int) $priceOverview['final'] : null,
+            'steam_initial_cents' => isset($priceOverview['initial']) ? (int) $priceOverview['initial'] : null,
+            'steam_discount_percent' => isset($priceOverview['discount_percent']) ? (int) $priceOverview['discount_percent'] : null,
+            'steam_final_formatted' => $priceOverview['final_formatted'] ?? null,
         ];
+    }
+
+    /**
+     * Detecta promoção Steam grátis (free weekend / 100% off / Gratuito).
+     * Free-to-play permanente também retorna true em is_free — o caller decide a flag permanente vs temp.
+     *
+     * @param  array<string, mixed>  $data  Payload bruto de appdetails ou normalizado
+     */
+    public function isTemporarilyFree(array $data): bool
+    {
+        if (! empty($data['is_temporarily_free'])) {
+            return true;
+        }
+
+        $overview = $data['price_overview'] ?? [];
+        if (! is_array($overview)) {
+            $overview = [];
+        }
+
+        $discount = (int) ($overview['discount_percent'] ?? $data['steam_discount_percent'] ?? 0);
+        $final = $overview['final'] ?? $data['steam_final_cents'] ?? null;
+        $formatted = (string) ($overview['final_formatted'] ?? $data['steam_final_formatted'] ?? '');
+        $formattedLower = Str::lower($formatted);
+
+        if ($discount >= 100) {
+            return true;
+        }
+
+        if ($final !== null && (int) $final === 0) {
+            return true;
+        }
+
+        if ($formatted !== '' && (
+            str_contains($formattedLower, 'gratuit')
+            || str_contains($formattedLower, 'free')
+            || str_contains($formattedLower, 'gratis')
+            || str_contains($formattedLower, 'grátis')
+        )) {
+            return true;
+        }
+
+        // is_free sem price_overview costuma ser F2P permanente; ainda conta como "grátis agora"
+        if (! empty($data['is_free']) && $overview === []) {
+            return true;
+        }
+
+        if (! empty($data['is_free']) && $discount >= 100) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Lista apps atualmente grátis na vitrine Steam (specials + maxprice=free).
+     *
+     * @return list<array{app_id:int, name:string}>
+     */
+    public function fetchCurrentlyFreeSpecials(string $cc = 'br', int $max = 100): array
+    {
+        $cacheKey = "steam:free-specials:v1:{$cc}:{$max}";
+
+        return Cache::remember($cacheKey, now()->addMinutes(20), function () use ($cc, $max) {
+            $results = [];
+            $start = 0;
+            $pageSize = 25;
+
+            while (count($results) < $max) {
+                try {
+                    $response = Http::timeout(12)
+                        ->withHeaders(['User-Agent' => CheapShark::userAgent()])
+                        ->get('https://store.steampowered.com/search/results/', [
+                            'query' => '',
+                            'start' => $start,
+                            'count' => $pageSize,
+                            'dynamic_data' => '',
+                            'sort_by' => '_ASC',
+                            'maxprice' => 'free',
+                            'specials' => 1,
+                            'infinite' => 1,
+                            'cc' => $cc,
+                            'l' => $cc === 'br' ? 'brazilian' : 'english',
+                        ]);
+
+                    if (! $response->successful()) {
+                        break;
+                    }
+
+                    $payload = $response->json();
+                    $html = (string) ($payload['results_html'] ?? '');
+                    if ($html === '') {
+                        break;
+                    }
+
+                    preg_match_all('/data-ds-appid="(\d+)"/', $html, $idMatches);
+                    preg_match_all('/class="title">([^<]+)/', $html, $nameMatches);
+
+                    $ids = $idMatches[1] ?? [];
+                    $names = $nameMatches[1] ?? [];
+
+                    if ($ids === []) {
+                        break;
+                    }
+
+                    foreach ($ids as $i => $id) {
+                        $appId = (int) $id;
+                        if ($appId <= 0) {
+                            continue;
+                        }
+                        $results[$appId] = [
+                            'app_id' => $appId,
+                            'name' => html_entity_decode(trim((string) ($names[$i] ?? "Steam App {$appId}"))),
+                        ];
+                        if (count($results) >= $max) {
+                            break 2;
+                        }
+                    }
+
+                    $total = (int) ($payload['total_count'] ?? 0);
+                    $start += $pageSize;
+                    if ($start >= $total || count($ids) < $pageSize) {
+                        break;
+                    }
+
+                    usleep(250000);
+                } catch (\Throwable $e) {
+                    Log::warning('SteamStoreService fetchCurrentlyFreeSpecials: '.$e->getMessage());
+                    break;
+                }
+            }
+
+            return array_values($results);
+        });
+    }
+
+    /**
+     * Extrai AppID de URLs de capa Steam no registro do jogo.
+     */
+    public function extractAppIdFromGame(Game $game): ?int
+    {
+        if ($game->steam_app_id) {
+            return (int) $game->steam_app_id;
+        }
+
+        foreach ([$game->image, $game->optimized_image ?? null] as $url) {
+            if (is_string($url) && preg_match('#/(?:steam/)?apps/(\d+)/#i', $url, $matches)) {
+                return (int) $matches[1];
+            }
+        }
+
+        return null;
     }
 }

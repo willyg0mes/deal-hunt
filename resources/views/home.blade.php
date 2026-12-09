@@ -8,6 +8,32 @@
 <div class="w-full">
     <div class="px-4 sm:px-6 py-6 max-w-[1600px] mx-auto">
 
+        @if(isset($freeNowGames) && $freeNowGames->isNotEmpty())
+        <section class="mb-8 sm:mb-10">
+            <div class="flex items-end justify-between mb-4 px-0.5">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Grátis agora na Steam</h2>
+                    <p class="text-xs sm:text-sm text-gray-400">Promoções temporárias — pegue antes que acabe</p>
+                </div>
+                <a href="{{ route('games.free') }}" class="text-xs sm:text-sm text-sky-400 hover:text-sky-300 font-medium">Ver todos</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                @foreach($freeNowGames as $freeGame)
+                <a href="{{ route('games.show', $freeGame) }}" class="group rounded-xl overflow-hidden border border-sky-800/40 bg-gray-900/80 hover:border-sky-500/50 transition">
+                    <div class="relative game-cover bg-gray-950">
+                        <img src="{{ $freeGame->optimized_image }}" alt="{{ $freeGame->title }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy" width="460" height="215" onerror="this.onerror=null; this.src='{{ $freeGame->placeholderCoverUrl() }}';">
+                        <span class="absolute bottom-2 left-2 rounded bg-sky-600 px-2 py-0.5 text-[10px] font-bold text-white">GRÁTIS AGORA</span>
+                    </div>
+                    <div class="p-3">
+                        <p class="text-sm font-semibold text-white line-clamp-2 group-hover:text-sky-300">{{ $freeGame->title }}</p>
+                        <p class="text-xs text-emerald-400 mt-1">Grátis · Steam</p>
+                    </div>
+                </a>
+                @endforeach
+            </div>
+        </section>
+        @endif
+
         @if($topGames->isNotEmpty())
         <section class="mb-8 sm:mb-10">
             <div class="flex items-end justify-between mb-4 px-0.5">

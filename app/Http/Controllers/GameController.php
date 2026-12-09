@@ -78,7 +78,10 @@ class GameController extends Controller
         $query = Game::with('categories')->activeFree();
         GameCatalogQuery::apply($query, $request, allowFreeScope: false);
         if (! $request->filled('sort')) {
-            $query->reorder()->orderByDesc('free_since');
+            $query->reorder()
+                ->orderByDesc('is_free_temporarily')
+                ->orderByDesc('free_since')
+                ->orderByDesc('steam_price_checked_at');
         }
 
         $games = $query->paginate(20)->appends($request->only(GameCatalogQuery::filterKeys()));
@@ -98,6 +101,11 @@ class GameController extends Controller
         }
 
         $dirty = false;
+
+        if (! empty($catalog['steam_app_id']) && ! $game->steam_app_id) {
+            $game->steam_app_id = (int) $catalog['steam_app_id'];
+            $dirty = true;
+        }
 
         $isGenericDescription = blank($game->description)
             || str_starts_with((string) $game->description, 'Oferta encontrada');

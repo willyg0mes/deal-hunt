@@ -19,13 +19,22 @@ class FreeGamesController extends Controller
                 case 'free':
                     $query->free();
                     break;
+                case 'temp_free':
+                    $query->temporarilyFree();
+                    break;
                 case 'not_free':
-                    $query->where('is_free_permanently', false);
+                    $query->where('is_free_permanently', false)
+                        ->where(function ($q) {
+                            $q->where('is_free_temporarily', false)->orWhereNull('is_free_temporarily');
+                        });
                     break;
                 case 'price_zero':
                     $query->where(function($q) {
                         $q->where('normal_price', 0)->orWhere('sale_price', 0);
                     });
+                    break;
+                case 'no_steam_id':
+                    $query->whereNull('steam_app_id');
                     break;
                 default:
                     // Todos os jogos
@@ -45,6 +54,8 @@ class FreeGamesController extends Controller
         $stats = [
             'total' => Game::count(),
             'free_permanent' => Game::free()->count(),
+            'free_temporary' => Game::temporarilyFree()->count(),
+            'without_steam_id' => Game::whereNull('steam_app_id')->count(),
             'price_zero' => Game::where(function($q) {
                 $q->where('normal_price', 0)->orWhere('sale_price', 0);
             })->count(),
@@ -62,7 +73,11 @@ class FreeGamesController extends Controller
         $game->update([
             'is_free_permanently' => true,
             'free_since' => now(),
-            'free_description' => $request->free_description
+            'free_description' => $request->free_description,
+            'normal_price' => 0,
+            'sale_price' => 0,
+            'discount_percent' => 0,
+            'deal_ends_at' => null,
         ]);
         
         return response()->json([
@@ -75,7 +90,9 @@ class FreeGamesController extends Controller
     {
         $game->update([
             'is_free_permanently' => false,
+            'is_free_temporarily' => false,
             'free_since' => null,
+            'free_temporary_until' => null,
             'free_description' => null
         ]);
         
@@ -96,7 +113,11 @@ class FreeGamesController extends Controller
         $count = Game::whereIn('id', $request->game_ids)->update([
             'is_free_permanently' => true,
             'free_since' => now(),
-            'free_description' => $request->free_description
+            'free_description' => $request->free_description,
+            'normal_price' => 0,
+            'sale_price' => 0,
+            'discount_percent' => 0,
+            'deal_ends_at' => null,
         ]);
         
         return response()->json([

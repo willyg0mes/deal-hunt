@@ -29,8 +29,10 @@
             />
             <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-80"></div>
 
-            @if($game->is_free_permanently ?? false)
-                <span class="absolute bottom-2 left-2 rounded bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white shadow">GRÁTIS</span>
+            @if($game->isCurrentlyFree())
+                <span class="absolute bottom-2 left-2 rounded {{ $game->isTemporarilyFreeActive() ? 'bg-sky-600' : 'bg-emerald-600' }} px-2.5 py-1 text-xs font-bold text-white shadow">
+                    {{ $game->isTemporarilyFreeActive() ? 'GRÁTIS AGORA' : 'GRÁTIS' }}
+                </span>
             @elseif($game->discount_percent > 0)
                 <span class="absolute bottom-2 left-2 rounded bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white shadow">-{{ $game->discount_percent }}%</span>
             @endif
@@ -58,8 +60,11 @@
 
             <div class="mt-auto pt-2 border-t border-gray-800/80">
                 <div class="flex items-baseline gap-2 mb-2">
-                    @if($game->is_free_permanently ?? false)
+                    @if($game->isCurrentlyFree())
                         <span class="text-lg font-bold text-emerald-400">Grátis</span>
+                        @if($game->isTemporarilyFreeActive())
+                            <span class="text-[10px] uppercase tracking-wide text-sky-400">Steam</span>
+                        @endif
                     @else
                         <span class="text-lg font-bold text-emerald-400"><x-price :price="$game->sale_price" /></span>
                         @if($game->normal_price > $game->sale_price)
@@ -68,7 +73,7 @@
                     @endif
                 </div>
 
-                @if(!($game->is_free_permanently ?? false) && $game->deal_ends_at)
+                @if(!($game->isCurrentlyFree()) && $game->deal_ends_at)
                 <div class="text-[11px] text-amber-400/90 mb-2">
                     @php
                         $dealEndsAt = $game->deal_ends_at instanceof \Carbon\Carbon
@@ -92,7 +97,7 @@
                 <div class="flex gap-2">
                     <a href="{{ route('games.show', $game) }}"
                         class="flex-1 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold px-3 py-2 text-center text-sm transition">
-                        {{ ($game->is_free_permanently ?? false) ? 'Detalhes' : 'Ver oferta' }}
+                        {{ $game->isCurrentlyFree() ? 'Detalhes' : 'Ver oferta' }}
                     </a>
 
                     @auth

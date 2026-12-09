@@ -7,8 +7,11 @@ use App\Models\Game;
 use App\Models\User;
 use App\Models\AdminLog;
 use App\Models\AppMetric;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
@@ -46,6 +49,23 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $opsStats = [
+            'free_permanent' => Game::free()->count(),
+            'free_temporary' => Game::temporarilyFree()->count(),
+            'without_steam_id' => Game::whereNull('steam_app_id')->count(),
+            'unread_notifications' => Notification::where('read', false)->count(),
+            'last_steam_sync' => Cache::get('dealhunt:last_steam_free_sync'),
+            'last_steam_sync_stats' => Cache::get('dealhunt:last_steam_free_sync_stats'),
+            'top_unread_users' => User::query()
+                ->select('users.id', 'users.name', 'users.email', DB::raw('COUNT(notifications.id) as unread_count'))
+                ->join('notifications', 'notifications.user_id', '=', 'users.id')
+                ->where('notifications.read', false)
+                ->groupBy('users.id', 'users.name', 'users.email')
+                ->orderByDesc('unread_count')
+                ->limit(5)
+                ->get(),
+        ];
+
         return view('admin.dashboard', compact(
             'totalGames',
             'totalUsers', 
@@ -56,8 +76,48 @@ class DashboardController extends Controller
             'apiCalls',
             'recentLogs',
             'topDeals',
-            'storeStats'
+            'storeStats',
+            'opsStats'
         ));
+    }
+
+    public function syncSteamFree(Request $request)
+    {
+        $catalog = $request->boolean('catalog');
+
+        try {
+            AdminLog::log('sync_steam_free', null, null, ['catalog' => $catalog]);
+        } catch (\Throwable $e) {
+            // segue
+        }
+
+        try {
+            $params = [];
+            if ($catalog) {
+                $params['--catalog'] = true;
+                $params['--limit'] = (int) $request->input('limit', 100);
+            }
+
+            $exitCode = Artisan::call('games:sync-steam-free', $params);
+            $output = Artisan::output();
+            $tempFree = Game::temporarilyFree()->count();
+
+            return response()->json([
+                'success' => $exitCode === 0,
+                'message' => $exitCode === 0
+                    ? "Sync Steam free concluído. Free temporários ativos: {$tempFree}."
+                    : 'Sync Steam free retornou erros. Veja o output.',
+                'temp_free' => $tempFree,
+                'last_sync' => Cache::get('dealhunt:last_steam_free_sync'),
+                'stats' => Cache::get('dealhunt:last_steam_free_sync_stats'),
+                'output' => $output,
+            ], $exitCode === 0 ? 200 : 500);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Erro ao sincronizar Steam free: '.$e->getMessage(),
+            ], 500);
+        }
     }
 
     public function fetchDeals(Request $request)

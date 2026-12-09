@@ -43,9 +43,11 @@ Route::middleware(['web'])->group(function () {
         Route::post('/wishlist/toggle/{game}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
 
         Route::get('/notificacoes', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notificacoes/marcar-todas', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAll');
+        Route::delete('/notificacoes/lidas', [NotificationController::class, 'destroyRead'])->name('notifications.destroyRead');
+        Route::delete('/notificacoes', [NotificationController::class, 'destroyAll'])->name('notifications.destroyAll');
         Route::post('/notificacoes/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
         Route::delete('/notificacoes/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
-        Route::post('/notificacoes/marcar-todas', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAll');
 
         // Adicione esta rota:
         Route::post('/logout', function (Illuminate\Http\Request $request) {
@@ -92,6 +94,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/controls', [App\Http\Controllers\Admin\DashboardController::class, 'controls'])->name('controls');
     Route::post('/fetch-deals', [App\Http\Controllers\Admin\DashboardController::class, 'fetchDeals'])->name('fetch-deals');
     Route::post('/fetch-free-games', [App\Http\Controllers\Admin\DashboardController::class, 'fetchFreeGames'])->name('fetch-free-games');
+    Route::post('/sync-steam-free', [App\Http\Controllers\Admin\DashboardController::class, 'syncSteamFree'])->name('sync-steam-free');
     Route::get('/deals/progress', [App\Http\Controllers\Admin\DashboardController::class, 'dealsProgress'])->name('deals.progress');
     
     // Rotas para limpeza de deals expirados
@@ -157,7 +160,7 @@ Route::post(
 )->name('two-factor.login.store');
 
 // Rotas para notificações (Web routes para melhor compatibilidade com sessões)
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'throttle:60,1'])->group(function () {
     // Verificar novas notificações (para polling)
     Route::get('/notifications/check-new-web', function (Request $request) {
         $user = $request->user();

@@ -68,6 +68,28 @@
     </div>
 </div>
 
+<!-- Sync Steam Free -->
+<div class="bg-white p-6 rounded-xl shadow-sm border border-sky-100 hover:shadow-lg transition-all duration-200 mb-8">
+    <h3 class="text-lg font-semibold mb-4 text-gray-900 flex items-center">
+        <svg class="w-6 h-6 mr-3 text-sky-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 2a8 8 0 110 16A8 8 0 0112 4z"/></svg>
+        Steam — Free temporário (BR)
+    </h3>
+    <p class="text-sm text-gray-600 mb-4">
+        Importa jogos grátis agora na Steam (specials + maxprice=free, cc=BR). Corrige casos em que a CheapShark ainda mostra preço pago (ex.: Call of Juarez Gunslinger).
+    </p>
+    <div class="flex flex-wrap gap-3 items-center">
+        <button type="button" id="sync-steam-free-btn"
+                class="px-4 py-2 bg-sky-600 text-white rounded-md hover:bg-sky-700 transition shadow-sm">
+            Sync Steam free agora
+        </button>
+        <label class="inline-flex items-center gap-2 text-sm text-gray-700">
+            <input type="checkbox" id="sync-steam-catalog" class="rounded border-gray-300 text-sky-600 focus:ring-sky-500">
+            Também varrer catálogo com AppID
+        </label>
+        <span id="sync-steam-status" class="text-sm text-gray-500"></span>
+    </div>
+</div>
+
 <!-- Ferramentas de Manutenção -->
 <div class="bg-white p-6 rounded-xl shadow-sm border border-red-100 hover:shadow-lg transition-all duration-200 mb-8">
     <h3 class="text-lg font-semibold mb-6 text-gray-900 flex items-center">
@@ -694,6 +716,43 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Atualizar estatísticas a cada 30 segundos
     setInterval(loadSystemStats, 30000);
+
+    const syncSteamBtn = document.getElementById('sync-steam-free-btn');
+    if (syncSteamBtn) {
+        syncSteamBtn.addEventListener('click', function () {
+            const status = document.getElementById('sync-steam-status');
+            const catalog = document.getElementById('sync-steam-catalog')?.checked;
+            syncSteamBtn.disabled = true;
+            if (status) status.textContent = 'Sincronizando…';
+            showNotification('info', 'Steam Free', 'Iniciando sync de promoções grátis…');
+
+            const body = new URLSearchParams();
+            body.append('_token', document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
+            if (catalog) body.append('catalog', '1');
+
+            fetch('{{ route("admin.sync-steam-free") }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: body.toString(),
+            })
+            .then(r => r.json())
+            .then(data => {
+                syncSteamBtn.disabled = false;
+                if (status) status.textContent = data.message || '';
+                showNotification(data.success ? 'success' : 'error', 'Steam Free', data.message || 'Concluído');
+                if (typeof loadSystemStats === 'function') loadSystemStats();
+            })
+            .catch(err => {
+                syncSteamBtn.disabled = false;
+                if (status) status.textContent = 'Erro';
+                showNotification('error', 'Steam Free', err.message);
+            });
+        });
+    }
 });
 </script>
 @endpush

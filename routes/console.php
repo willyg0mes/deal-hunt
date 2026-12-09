@@ -14,6 +14,12 @@ Schedule::command('games:fetch-deals --limit=200 --free=20')
     ->withoutOverlapping()
     ->description('Busca automática de deals CheapShark + free RAWG');
 
+// Promoções Steam grátis (BR) — CheapShark não detecta free weekends / 100% off
+Schedule::command('games:sync-steam-free')
+    ->everyTwoHours()
+    ->withoutOverlapping()
+    ->description('Sync Steam free specials (cc=BR)');
+
 // Limpeza de deals expirados (marca inativos / remove conforme comando)
 Schedule::command('deals:clean-expired --force')
     ->daily()
@@ -29,25 +35,14 @@ Schedule::command('collect:deals')
     ->withoutOverlapping()
     ->description('Coleta completa semanal de deals');
 
-// Notificações
-Schedule::command('notification:game-promotions --min-discount=30 --limit=20')
+// Notificações: somente wishlist (sem blast genérico)
+Schedule::command('notification:game-promotions --min-discount=30')
     ->hourly()
     ->withoutOverlapping()
-    ->description('Notificações automáticas para jogos com 30%+ de desconto');
+    ->description('Alertas de wishlist para descontos 30%+');
 
-Schedule::command('notification:game-promotions --min-discount=80 --limit=50')
-    ->everyThirtyMinutes()
+Schedule::command('notifications:prune --read --older-than=30')
+    ->daily()
+    ->at('03:30')
     ->withoutOverlapping()
-    ->description('Notificações especiais para mega promoções');
-
-Schedule::command('notification:game-promotions --min-discount=50 --limit=30')
-    ->hourlyAt(15)
-    ->between('09:00', '22:00')
-    ->withoutOverlapping()
-    ->description('Notificações de promoções premium durante horário ativo');
-
-Schedule::command('notification:game-promotions --min-discount=25 --limit=40')
-    ->everyFifteenMinutes()
-    ->weekends()
-    ->withoutOverlapping()
-    ->description('Notificações intensivas de fim de semana');
+    ->description('Remove notificações lidas com mais de 30 dias');

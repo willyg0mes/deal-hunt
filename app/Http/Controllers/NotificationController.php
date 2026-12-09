@@ -13,9 +13,12 @@ class NotificationController extends Controller
             ->notifications()
             ->with('game')
             ->orderByDesc('created_at')
-            ->get();
+            ->paginate(20);
 
-        return view('notifications.index', compact('notifications'));
+        $unreadCount = Auth::user()->notifications()->where('read', false)->count();
+        $totalCount = Auth::user()->notifications()->count();
+
+        return view('notifications.index', compact('notifications', 'unreadCount', 'totalCount'));
     }
 
     public function markAsRead($id, Request $request)
@@ -23,25 +26,69 @@ class NotificationController extends Controller
         $notification = Auth::user()->notifications()->findOrFail($id);
         $notification->update(['read' => true]);
 
-        $redirectUrl = $request->header('referer', route('home'));
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true]);
+        }
+
+        $redirectUrl = $request->header('referer', route('notifications.index'));
+
         return redirect()->to($redirectUrl)->with('status', 'Notificação marcada como lida!');
     }
-    
+
     public function markAllAsRead(Request $request)
     {
-        auth()->user()->notifications()->where('read', false)->update(['read' => true]);
-        
-        $redirectUrl = $request->header('referer', route('home'));
+        Auth::user()->notifications()->where('read', false)->update(['read' => true]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true]);
+        }
+
+        $redirectUrl = $request->header('referer', route('notifications.index'));
+
         return redirect()->to($redirectUrl)->with('status', 'Todas as notificações foram marcadas como lidas.');
     }
-
 
     public function destroy($id, Request $request)
     {
         $notification = Auth::user()->notifications()->findOrFail($id);
         $notification->delete();
 
-        $redirectUrl = $request->header('referer', route('home'));
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true]);
+        }
+
+        $redirectUrl = $request->header('referer', route('notifications.index'));
+
         return redirect()->to($redirectUrl)->with('status', 'Notificação removida.');
+    }
+
+    public function destroyAll(Request $request)
+    {
+        $deleted = Auth::user()->notifications()->delete();
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'deleted' => $deleted]);
+        }
+
+        return redirect()
+            ->route('notifications.index')
+            ->with('status', $deleted > 0
+                ? "Todas as {$deleted} notificações foram removidas."
+                : 'Nenhuma notificação para remover.');
+    }
+
+    public function destroyRead(Request $request)
+    {
+        $deleted = Auth::user()->notifications()->where('read', true)->delete();
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'deleted' => $deleted]);
+        }
+
+        return redirect()
+            ->route('notifications.index')
+            ->with('status', $deleted > 0
+                ? "{$deleted} notificação(ões) lida(s) removida(s)."
+                : 'Nenhuma notificação lida para remover.');
     }
 }
