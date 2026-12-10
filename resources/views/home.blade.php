@@ -5,8 +5,71 @@
 @section('canonical', route('home'))
 
 @section('content')
+@php
+    $heroGame = $topGames->first();
+    $carouselGames = $topGames->count() > 1 ? $topGames->slice(1)->values() : $topGames;
+@endphp
+
 <div class="w-full">
-    <div class="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8">
+    <div class="mx-auto max-w-[1600px] px-4 py-5 sm:px-6 sm:py-8">
+
+        @if($heroGame)
+        <section class="mb-8 sm:mb-10">
+            <a href="{{ route('games.show', $heroGame) }}" class="dh-hero group block">
+                <img
+                    src="{{ $heroGame->optimized_image }}"
+                    alt="{{ $heroGame->title }}"
+                    class="absolute inset-0 h-full w-full object-cover object-center transition duration-700 group-hover:scale-[1.03]"
+                    width="920"
+                    height="430"
+                    loading="eager"
+                    decoding="async"
+                    onerror="this.onerror=null; this.src='{{ $heroGame->placeholderCoverUrl() }}';"
+                />
+                <div class="absolute inset-0 bg-gradient-to-r from-black/88 via-black/55 to-black/25"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20"></div>
+
+                <div class="relative z-[1] flex h-full min-h-[inherit] flex-col justify-end gap-4 p-5 sm:p-8 lg:p-10 lg:pr-[42%]">
+                    <div class="flex flex-wrap items-center gap-2">
+                        @if($heroGame->discount_percent > 0)
+                            <span class="rounded-md bg-emerald-500 px-2.5 py-1 text-xs font-extrabold text-white shadow">-{{ $heroGame->discount_percent }}%</span>
+                        @endif
+                        <span class="rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white {{ $heroGame->store_color }}">{{ $heroGame->store_name }}</span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-rose-100 ring-1 ring-white/15">
+                            <span class="dh-pulse-dot !h-1.5 !w-1.5" aria-hidden="true"></span>
+                            Destaque
+                        </span>
+                    </div>
+
+                    <h1 class="max-w-2xl text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
+                        {{ $heroGame->title }}
+                    </h1>
+
+                    <div class="flex flex-wrap items-end gap-4">
+                        <div>
+                            @if($heroGame->isCurrentlyFree())
+                                <p class="text-3xl font-extrabold text-emerald-300">Grátis</p>
+                            @else
+                                <div class="flex items-baseline gap-2">
+                                    <span class="text-3xl font-extrabold tabular-nums text-emerald-300 sm:text-4xl">
+                                        <x-price :price="$heroGame->sale_price" />
+                                    </span>
+                                    @if($heroGame->normal_price > $heroGame->sale_price)
+                                        <span class="text-sm text-white/50 line-through tabular-nums">
+                                            <x-price :price="$heroGame->normal_price" />
+                                        </span>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                        <span class="inline-flex items-center rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-rose-900/40 transition group-hover:bg-rose-500">
+                            {{ $heroGame->isCurrentlyFree() ? 'Pegar agora' : 'Ver oferta' }}
+                        </span>
+                    </div>
+                </div>
+            </a>
+        </section>
+        @endif
 
         @if(isset($freeNowGames) && $freeNowGames->isNotEmpty())
         <section class="mb-8 sm:mb-10">
@@ -17,16 +80,17 @@
                 link-label="Ver grátis"
                 :live="true"
             />
-            <div class="dh-stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <div class="dh-free-rail">
                 @foreach($freeNowGames as $freeGame)
-                <a href="{{ route('games.show', $freeGame) }}" class="dh-reveal dh-card-lift dh-cover-zoom group overflow-hidden rounded-2xl border border-sky-500/30" style="background: var(--dh-card)">
-                    <div class="relative game-cover bg-stone-900">
-                        <img src="{{ $freeGame->optimized_image }}" alt="{{ $freeGame->title }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy" width="460" height="215" onerror="this.onerror=null; this.src='{{ $freeGame->placeholderCoverUrl() }}';">
+                <a href="{{ route('games.show', $freeGame) }}" class="dh-cover-zoom group relative overflow-hidden rounded-2xl border border-sky-500/25 bg-stone-950">
+                    <div class="relative" style="aspect-ratio: 460 / 240;">
+                        <img src="{{ $freeGame->optimized_image }}" alt="{{ $freeGame->title }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy" width="460" height="240" onerror="this.onerror=null; this.src='{{ $freeGame->placeholderCoverUrl() }}';">
+                        <div class="absolute inset-0 dh-card-scrim"></div>
                         <span class="dh-badge-free-temp">Grátis agora</span>
-                    </div>
-                    <div class="p-3">
-                        <p class="line-clamp-2 text-sm font-semibold transition group-hover:text-sky-600 dark:group-hover:text-sky-300" style="color: var(--dh-text)">{{ $freeGame->title }}</p>
-                        <p class="mt-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">Grátis · Steam</p>
+                        <div class="absolute inset-x-0 bottom-0 z-[1] p-3">
+                            <p class="line-clamp-2 text-sm font-bold text-white">{{ $freeGame->title }}</p>
+                            <p class="mt-1 text-xs font-semibold text-emerald-300">Grátis · Steam</p>
+                        </div>
                     </div>
                 </a>
                 @endforeach
@@ -34,7 +98,7 @@
         </section>
         @endif
 
-        @if($topGames->isNotEmpty())
+        @if($carouselGames->isNotEmpty())
         <section class="mb-8 sm:mb-10">
             <x-section-header
                 title="Em destaque"
@@ -45,7 +109,7 @@
             <div class="featured-swiper-wrap relative px-0 sm:px-8">
                 <div class="swiper featuredSwiper">
                     <div class="swiper-wrapper">
-                        @foreach($topGames as $index => $game)
+                        @foreach($carouselGames as $index => $game)
                         <div class="swiper-slide featured-slide">
                             <a href="{{ route('games.show', $game) }}" class="featured-card group">
                                 <div class="featured-media">
@@ -61,14 +125,14 @@
                                     <div class="featured-media-fade"></div>
                                     <span class="featured-badge-discount">-{{ $game->discount_percent }}%</span>
                                     <span class="featured-badge-store {{ $game->store_color }}">{{ $game->store_name }}</span>
-                                </div>
-                                <div class="featured-card-body">
-                                    <h2>{{ $game->title }}</h2>
-                                    <div class="featured-prices">
-                                        <span class="featured-price"><x-price :price="$game->sale_price" /></span>
-                                        @if($game->normal_price > $game->sale_price)
-                                            <span class="featured-price-old"><x-price :price="$game->normal_price" /></span>
-                                        @endif
+                                    <div class="featured-overlay-meta">
+                                        <h2>{{ $game->title }}</h2>
+                                        <div class="featured-prices">
+                                            <span class="featured-price"><x-price :price="$game->sale_price" /></span>
+                                            @if($game->normal_price > $game->sale_price)
+                                                <span class="featured-price-old"><x-price :price="$game->normal_price" /></span>
+                                            @endif
+                                        </div>
                                     </div>
                                 </div>
                             </a>
@@ -111,12 +175,13 @@
         const el = document.querySelector('.featuredSwiper');
         if (!el || typeof Swiper === 'undefined') return;
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const slideCount = el.querySelectorAll('.swiper-slide').length;
 
         new Swiper('.featuredSwiper', {
             slidesPerView: 1.15,
             centeredSlides: true,
             spaceBetween: 14,
-            loop: {{ $topGames->count() >= 5 ? 'true' : 'false' }},
+            loop: slideCount >= 5,
             speed: reduce ? 0 : 700,
             grabCursor: true,
             watchSlidesProgress: true,
@@ -162,19 +227,19 @@
 .featured-card {
     display: block; overflow: hidden; border-radius: 1rem;
     border: 1px solid var(--dh-border);
-    background: var(--dh-card);
-    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+    background: #120c0e;
+    box-shadow: 0 12px 30px rgba(42, 20, 24, 0.14);
     transition: box-shadow 0.5s ease, border-color 0.5s ease;
     text-decoration: none;
 }
 .dark .featured-card { box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
 .swiper-slide-active .featured-card,
 .swiper-slide-duplicate-active .featured-card {
-    border-color: rgba(225, 29, 72, 0.45);
-    box-shadow: 0 22px 48px rgba(0,0,0,0.55), 0 0 0 1px rgba(225, 29, 72, 0.25);
+    border-color: rgba(201, 24, 69, 0.4);
+    box-shadow: 0 22px 48px rgba(0,0,0,0.45), 0 0 0 1px rgba(201, 24, 69, 0.22);
 }
 .featured-media {
-    position: relative; width: 100%; aspect-ratio: 460 / 215;
+    position: relative; width: 100%; aspect-ratio: 460 / 260;
     background: #111; overflow: hidden;
 }
 .featured-media img {
@@ -185,29 +250,35 @@
 .featured-card:hover .featured-media img { transform: scale(1.05); }
 .featured-media-fade {
     position: absolute; inset: 0;
-    background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 55%);
+    background:
+        linear-gradient(180deg, rgba(0,0,0,0.2) 0%, transparent 30%),
+        linear-gradient(0deg, rgba(8,4,6,0.92) 0%, rgba(8,4,6,0.45) 42%, transparent 70%);
     pointer-events: none;
 }
 .featured-badge-discount {
-    position: absolute; top: 0.5rem; left: 0.5rem;
+    position: absolute; top: 0.55rem; left: 0.55rem; z-index: 2;
     background: #059669; color: #fff; font-size: 0.7rem; font-weight: 800;
     padding: 0.2rem 0.5rem; border-radius: 0.4rem;
 }
 .featured-badge-store {
-    position: absolute; top: 0.5rem; right: 0.5rem;
+    position: absolute; top: 0.55rem; right: 0.55rem; z-index: 2;
     color: #fff; font-size: 0.62rem; font-weight: 700;
     letter-spacing: 0.04em; text-transform: uppercase;
     padding: 0.2rem 0.45rem; border-radius: 0.35rem;
 }
-.featured-card-body { padding: 0.75rem 0.9rem 0.9rem; }
-.featured-card-body h2 {
-    margin: 0; color: var(--dh-text); font-size: 0.95rem; font-weight: 700;
+.featured-overlay-meta {
+    position: absolute; inset-x: 0; bottom: 0; z-index: 2;
+    padding: 0.85rem 0.95rem 1rem;
+}
+.featured-overlay-meta h2 {
+    margin: 0; color: #fff; font-size: 0.95rem; font-weight: 800;
     line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5rem;
+    -webkit-box-orient: vertical; overflow: hidden;
+    text-shadow: 0 1px 8px rgba(0,0,0,0.55);
 }
 .featured-prices { margin-top: 0.4rem; display: flex; align-items: baseline; gap: 0.5rem; }
-.featured-price { color: var(--dh-success); font-size: 1.05rem; font-weight: 800; }
-.featured-price-old { color: var(--dh-text-muted); font-size: 0.75rem; text-decoration: line-through; }
+.featured-price { color: #6ee7b7; font-size: 1.1rem; font-weight: 800; }
+.featured-price-old { color: rgba(255,255,255,0.45); font-size: 0.75rem; text-decoration: line-through; }
 .featured-nav {
     position: absolute; top: 42%; z-index: 20; display: none;
     align-items: center; justify-content: center;
@@ -215,9 +286,9 @@
     border: 1px solid var(--dh-border-strong);
     background: color-mix(in srgb, var(--dh-bg-panel) 92%, transparent); color: var(--dh-text);
     backdrop-filter: blur(6px);
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
 }
-.featured-nav:hover { background: rgba(225, 29, 72, 0.95); transform: scale(1.05); }
+.featured-nav:hover { background: rgba(159, 18, 57, 0.92); color: #fff; transform: scale(1.05); }
 .featured-prev { left: 0; }
 .featured-next { right: 0; }
 @media (min-width: 640px) { .featured-nav { display: flex; } }
@@ -227,10 +298,10 @@
     transition: width 0.35s ease, opacity 0.35s ease, background 0.35s ease, border-radius 0.35s ease;
 }
 .featured-pagination .swiper-pagination-bullet-active {
-    width: 1.35rem; border-radius: 9999px; background: #e11d48; opacity: 1;
+    width: 1.35rem; border-radius: 9999px; background: #c91845; opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-    .featured-slide, .featured-media img, .featured-nav { transition: none !important; transform: none !important; }
+    .featured-slide, .featured-media img, .featured-nav, .dh-hero img { transition: none !important; transform: none !important; }
 }
 [x-cloak] { display: none !important; }
 </style>

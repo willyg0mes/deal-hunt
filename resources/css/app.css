@@ -3,25 +3,25 @@
 @tailwind utilities;
 
 @layer base {
-    /* Light theme (html without .dark) */
+    /* Light theme — soft dusk paper (not white blast) */
     :root {
-        --dh-bg: #f5f2f1;
-        --dh-bg-elevated: #ffffff;
-        --dh-bg-panel: #ffffff;
-        --dh-border: rgba(190, 18, 60, 0.14);
-        --dh-border-strong: rgba(190, 18, 60, 0.28);
-        --dh-text: #1c1917;
-        --dh-text-muted: #78716c;
-        --dh-accent: #e11d48;
-        --dh-accent-deep: #be123c;
-        --dh-accent-soft: rgba(225, 29, 72, 0.1);
-        --dh-success: #059669;
-        --dh-sky: #0284c7;
-        --dh-nav-from: #7f1d1d;
-        --dh-nav-via: #9f1239;
-        --dh-nav-to: #be123c;
-        --dh-card: #ffffff;
-        --dh-cover-fade: rgba(28, 25, 23, 0.55);
+        --dh-bg: #e4dbd7;
+        --dh-bg-elevated: #ebe3df;
+        --dh-bg-panel: #f0e9e5;
+        --dh-border: rgba(87, 68, 64, 0.14);
+        --dh-border-strong: rgba(87, 68, 64, 0.26);
+        --dh-text: #2a2220;
+        --dh-text-muted: #6f625d;
+        --dh-accent: #c91845;
+        --dh-accent-deep: #9f1239;
+        --dh-accent-soft: rgba(159, 18, 57, 0.08);
+        --dh-success: #047857;
+        --dh-sky: #0369a1;
+        --dh-nav-from: #3a171c;
+        --dh-nav-via: #5c2430;
+        --dh-nav-to: #7a2f3d;
+        --dh-card: #efe8e4;
+        --dh-cover-fade: rgba(24, 16, 16, 0.72);
         --dh-ease: cubic-bezier(0.16, 1, 0.3, 1);
         --dh-duration: 220ms;
         --dh-duration-slow: 420ms;
@@ -45,8 +45,8 @@
         --dh-nav-from: #0c0a0a;
         --dh-nav-via: #4c0519;
         --dh-nav-to: #9f1239;
-        --dh-card: rgba(12, 10, 10, 0.88);
-        --dh-cover-fade: rgba(0, 0, 0, 0.7);
+        --dh-card: #141010;
+        --dh-cover-fade: rgba(0, 0, 0, 0.78);
         color-scheme: dark;
     }
 
@@ -85,9 +85,8 @@
         @apply min-h-screen antialiased;
         color: var(--dh-text);
         background:
-            radial-gradient(1100px 520px at 8% -8%, var(--dh-accent-soft), transparent 55%),
-            radial-gradient(800px 420px at 92% 0%, rgba(127, 29, 29, 0.12), transparent 50%),
-            linear-gradient(180deg, var(--dh-bg-elevated) 0%, var(--dh-bg) 42%, var(--dh-bg) 100%);
+            radial-gradient(900px 420px at 12% -6%, rgba(159, 18, 57, 0.06), transparent 55%),
+            linear-gradient(180deg, var(--dh-bg-elevated) 0%, var(--dh-bg) 38%, #ddd3ce 100%);
     }
 
     .dark .dh-shell {
@@ -98,10 +97,10 @@
     }
 
     .dh-panel {
-        @apply rounded-2xl border shadow-lg;
+        @apply rounded-2xl border;
         background: var(--dh-bg-panel);
         border-color: var(--dh-border);
-        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.08);
+        box-shadow: 0 10px 28px rgba(42, 28, 24, 0.08);
         color: var(--dh-text);
     }
 
@@ -136,6 +135,10 @@
     .dh-btn-primary {
         @apply dh-btn text-white;
         background: linear-gradient(135deg, var(--dh-accent) 0%, var(--dh-accent-deep) 100%);
+        box-shadow: 0 8px 18px rgba(159, 18, 57, 0.18);
+    }
+
+    .dark .dh-btn-primary {
         box-shadow: 0 10px 24px rgba(190, 18, 60, 0.28);
     }
 
@@ -161,21 +164,68 @@
     }
 
     .dh-badge-discount {
-        @apply absolute bottom-2 left-2 rounded-md bg-emerald-500 px-2.5 py-1 text-xs font-extrabold text-white shadow-lg;
+        @apply absolute top-2.5 left-2.5 rounded-md bg-emerald-500 px-2.5 py-1 text-xs font-extrabold text-white shadow-lg;
     }
 
     .dh-badge-free {
-        @apply absolute bottom-2 left-2 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-extrabold text-white shadow-lg;
+        @apply absolute top-2.5 left-2.5 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-extrabold text-white shadow-lg;
     }
 
     .dh-badge-free-temp {
-        @apply absolute bottom-2 left-2 rounded-md bg-sky-500 px-2.5 py-1 text-xs font-extrabold text-white shadow-lg;
+        @apply absolute top-2.5 left-2.5 rounded-md bg-sky-500 px-2.5 py-1 text-xs font-extrabold text-white shadow-lg;
     }
 
     .dh-nav {
-        background: linear-gradient(90deg, var(--dh-nav-from), var(--dh-nav-via), var(--dh-nav-to));
-        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+        background: linear-gradient(105deg, var(--dh-nav-from), var(--dh-nav-via) 48%, var(--dh-nav-to));
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 8px 22px rgba(42, 20, 24, 0.18);
+        backdrop-filter: saturate(1.1);
+    }
+
+    .dark .dh-nav {
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .dh-card-scrim {
+        background:
+            linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, transparent 28%),
+            linear-gradient(0deg, rgba(8, 4, 6, 0.92) 0%, rgba(8, 4, 6, 0.55) 38%, transparent 72%);
+    }
+
+    .dh-hero {
+        @apply relative overflow-hidden rounded-3xl border;
+        border-color: var(--dh-border);
+        background: #1a1012;
+        box-shadow: 0 18px 48px rgba(42, 20, 24, 0.18);
+        min-height: clamp(220px, 42vw, 380px);
+    }
+
+    .dark .dh-hero {
+        box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
+    }
+
+    .dh-free-rail {
+        @apply flex gap-3 overflow-x-auto pb-2;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+
+    .dh-free-rail > * {
+        scroll-snap-align: start;
+        flex: 0 0 min(78%, 280px);
+    }
+
+    @media (min-width: 640px) {
+        .dh-free-rail > * {
+            flex-basis: min(42%, 300px);
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .dh-free-rail > * {
+            flex-basis: calc(25% - 0.75rem);
+        }
     }
 
     .dh-drawer {
@@ -277,9 +327,17 @@
     }
 
     .dh-game-card {
-        @apply dh-reveal dh-card-lift flex flex-col overflow-hidden rounded-2xl border;
-        background: var(--dh-card);
+        @apply dh-reveal dh-card-lift relative overflow-hidden rounded-2xl border;
+        background: #120c0e;
         border-color: var(--dh-border);
+    }
+
+    .dark .dh-game-card {
+        border-color: rgba(248, 113, 113, 0.16);
+    }
+
+    .dh-game-card:hover {
+        border-color: rgba(201, 24, 69, 0.35);
     }
 }
 
