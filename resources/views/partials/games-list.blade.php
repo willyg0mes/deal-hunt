@@ -12,7 +12,7 @@
     </div>
 @endif
 
-<div class="dh-stagger grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3 2xl:grid-cols-4">
+<div class="dh-stagger grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 sm:gap-5 xl:grid-cols-3 2xl:grid-cols-4">
     @forelse($games as $game)
         <x-game-card :game="$game" />
     @empty

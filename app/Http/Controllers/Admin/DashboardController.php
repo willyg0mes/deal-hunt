@@ -402,7 +402,113 @@ class DashboardController extends Controller
      */
     public function controls()
     {
-        return view('admin.controls');
+        $unknownAliases = \App\Support\StoreCatalog::unknownAliases();
+        $unknownStores = Game::query()
+            ->where(function ($q) use ($unknownAliases) {
+                $q->whereNull('store_name')
+                    ->orWhere('store_name', '')
+                    ->orWhereIn('store_name', $unknownAliases)
+                    ->orWhere('store_name', \App\Support\StoreCatalog::FALLBACK_LABEL)
+                    ->orWhere('store_name', 'Loja Digital');
+            })
+            ->count();
+
+        $routines = [
+            [
+                'label' => 'Deals CheapShark',
+                'command' => 'games:fetch-deals',
+                'cadence' => 'A cada 6 horas',
+                'last_run' => Cache::get('dealhunt:last_fetch_deals'),
+                'max_age_hours' => 8,
+            ],
+            [
+                'label' => 'Steam free (BR)',
+                'command' => 'games:sync-steam-free',
+                'cadence' => 'A cada 2 horas',
+                'last_run' => Cache::get('dealhunt:last_steam_free_sync'),
+                'max_age_hours' => 3,
+            ],
+            [
+                'label' => 'Limpeza de expirados',
+                'command' => 'deals:clean-expired',
+                'cadence' => 'Diário 02:00',
+                'last_run' => Cache::get('dealhunt:last_clean_expired'),
+                'max_age_hours' => 30,
+            ],
+            [
+                'label' => 'Coleta completa',
+                'command' => 'collect:deals',
+                'cadence' => 'Domingo 06:00',
+                'last_run' => Cache::get('dealhunt:last_collect_deals'),
+                'max_age_hours' => 8 * 24,
+            ],
+            [
+                'label' => 'Alertas wishlist',
+                'command' => 'notification:game-promotions',
+                'cadence' => 'Horário',
+                'last_run' => Cache::get('dealhunt:last_wishlist_alerts'),
+                'max_age_hours' => 3,
+            ],
+            [
+                'label' => 'Normalizar lojas',
+                'command' => 'games:normalize-stores',
+                'cadence' => 'Diário 04:00',
+                'last_run' => Cache::get('dealhunt:last_normalize_stores'),
+                'max_age_hours' => 30,
+            ],
+        ];
+
+        $ok = 0;
+        foreach ($routines as &$routine) {
+            $last = $routine['last_run'] ?? null;
+            if (! $last) {
+                $routine['health'] = 'unknown';
+                continue;
+            }
+            try {
+                $at = Carbon::parse($last);
+                $hours = $at->diffInHours(now());
+                $routine['health'] = $hours <= ($routine['max_age_hours'] ?? 24) ? 'ok' : 'stale';
+                $routine['last_run'] = $at->diffForHumans();
+            } catch (\Throwable) {
+                $routine['health'] = 'unknown';
+            }
+            if ($routine['health'] === 'ok') {
+                $ok++;
+            }
+        }
+        unset($routine);
+
+        $stats = [
+            'active_games' => Game::valid()->count(),
+            'free_temporary' => Game::temporarilyFree()->count(),
+            'unknown_stores' => $unknownStores,
+            'routines_ok' => $ok,
+        ];
+
+        return view('admin.controls', compact('routines', 'stats'));
+    }
+
+    public function normalizeStores()
+    {
+        try {
+            $exitCode = Artisan::call('games:normalize-stores');
+            Cache::put('dealhunt:last_normalize_stores', now()->toDateTimeString(), now()->addDays(14));
+            AdminLog::log('normalize_stores', null, null, ['exit' => $exitCode]);
+
+            return response()->json([
+                'success' => $exitCode === 0,
+                'message' => $exitCode === 0
+                    ? 'Lojas normalizadas com sucesso.'
+                    : 'Normalização retornou erros.',
+                'output' => Artisan::output(),
+            ], $exitCode === 0 ? 200 : 500);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Erro ao normalizar lojas: '.$e->getMessage(),
+            ], 500);
+        }
     }
 
     /**

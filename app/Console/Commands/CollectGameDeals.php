@@ -28,31 +28,6 @@ class CollectGameDeals extends Command
         $maxConsecutiveErrors = 3;
         $rawg = new RawgService();
         
-        // Mapeamento de storeID para nomes legíveis
-        $storeMap = [
-            '1' => 'Steam',
-            '2' => 'GamersGate',
-            '3' => 'GreenManGaming',
-            '4' => 'Amazon',
-            '5' => 'GameStop',
-            '6' => 'Direct2Drive',
-            '7' => 'GOG',
-            '8' => 'Origin',
-            '9' => 'Get Games',
-            '10' => 'ShinyLoot',
-            '11' => 'Humble Store',
-            '12' => 'Desura',
-            '13' => 'Uplay',
-            '14' => 'IndieGameStand',
-            '15' => 'Fanatical',
-            '16' => 'Gamesplanet',
-            '17' => 'GamesRocket',
-            '18' => 'Nuuvem',
-            '19' => 'Microsoft Store',
-            '20' => 'GameBillet',
-            '21' => 'Epic Games',
-        ];
-
         do {
             // Verificar limite máximo de páginas
             if ($page >= $maxPages) {
@@ -127,7 +102,7 @@ class CollectGameDeals extends Command
                     'title' => $deal['title'],
                     'image' => \App\Support\CheapShark::thumbUrl($deal['thumb'] ?? null) ?? 'https://placehold.co/460x215/1a1a1a/ffffff?text=Game',
                     'store' => $deal['storeID'],
-                    'store_name' => $storeMap[$deal['storeID']] ?? 'Loja Desconhecida',
+                    'store_name' => \App\Support\StoreCatalog::resolve((string) ($deal['storeID'] ?? ''), null),
                     'normal_price' => $deal['normalPrice'],
                     'sale_price' => $deal['salePrice'],
                     'discount_percent' => intval($deal['savings']),

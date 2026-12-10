@@ -193,57 +193,22 @@ class Game extends Model
      */
     public static function getStoreMapping()
     {
-        return [
-            '1' => 'Steam',
-            '2' => 'GamersGate', 
-            '3' => 'GreenManGaming',
-            '7' => 'GOG',
-            '11' => 'Humble Store',
-            '13' => 'Uplay',
-            '15' => 'Fanatical',
-            '21' => 'WinGameStore',
-            '23' => 'GameBillet',
-            '24' => 'Voidu',
-            '25' => 'Epic Games',
-            '27' => 'IndieGameStand',
-            '28' => 'GamesPlanet',
-            '29' => 'Gamesload',
-            '30' => 'GamesPlanet UK',
-            '34' => 'Chrono.gg',
-        ];
+        return \App\Support\StoreCatalog::idMap();
     }
 
     /**
-     * Retorna o nome normalizado da loja
+     * Retorna o nome normalizado da loja (nunca "Loja desconhecida" bruto).
      */
     public function getStoreNameAttribute()
     {
-        // Se já tem o nome normalizado no banco, usa ele
-        if ($this->attributes['store_name']) {
-            return $this->attributes['store_name'];
+        $raw = trim((string) ($this->attributes['store_name'] ?? ''));
+        $storeId = (string) ($this->attributes['store'] ?? '');
+
+        if (\App\Support\StoreCatalog::isUnknown($raw)) {
+            return \App\Support\StoreCatalog::resolve($storeId !== '' ? $storeId : null, $raw);
         }
-        
-        $mapping = self::getStoreMapping();
-        
-        // Se é um número, mapeia para o nome
-        if (is_numeric($this->store)) {
-            return $mapping[$this->store] ?? 'Loja Digital';
-        }
-        
-        // Se já é um nome, normaliza
-        $storeName = trim($this->store);
-        
-        // Mapear nomes conhecidos
-        $nameMapping = [
-            'Loja Desconhecida' => 'Loja Digital',
-            'Epic Games' => 'Epic Games',
-            'GOG' => 'GOG',
-            'Steam' => 'Steam',
-            'Uplay' => 'Ubisoft Connect',
-            'GreenManGaming' => 'Green Man Gaming',
-        ];
-        
-        return $nameMapping[$storeName] ?? $storeName;
+
+        return \App\Support\StoreCatalog::displayName($raw);
     }
 
     /**
@@ -251,18 +216,7 @@ class Game extends Model
      */
     public function getStoreColorAttribute()
     {
-        $colors = [
-            'Steam' => 'bg-blue-600',
-            'Epic Games' => 'bg-gray-800',
-            'GOG' => 'bg-purple-600',
-            'Ubisoft Connect' => 'bg-blue-500',
-            'Green Man Gaming' => 'bg-green-600',
-            'Humble Store' => 'bg-red-600',
-            'Fanatical' => 'bg-orange-500',
-            'GamersGate' => 'bg-indigo-600',
-        ];
-        
-        return $colors[$this->store_name] ?? 'bg-gray-700';
+        return \App\Support\StoreCatalog::colorClass((string) $this->store_name);
     }
 
     /**

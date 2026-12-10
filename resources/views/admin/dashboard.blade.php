@@ -52,7 +52,7 @@
         </div>
     @endif
     <div class="mt-4 flex flex-wrap gap-2">
-        <a href="{{ route('admin.controls') }}" class="text-sm px-3 py-2 rounded-lg bg-sky-600 text-white hover:bg-sky-500">Controles / Sync Steam</a>
+        <a href="{{ route('admin.controls') }}" class="text-sm px-3 py-2 rounded-lg bg-sky-600 text-white hover:bg-sky-500">Operações / rotinas</a>
         <a href="{{ route('admin.free-games.index', ['filter' => 'temp_free']) }}" class="text-sm px-3 py-2 rounded-lg border border-sky-500/30 text-sky-300 hover:bg-sky-950/40">Ver free temp</a>
     </div>
 </div>

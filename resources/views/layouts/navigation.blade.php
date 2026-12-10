@@ -3,9 +3,16 @@
 
     $unreadCount = 0;
     $unreadBadge = '0';
+    $previewNotifications = collect();
     if (Auth::check()) {
         $unreadCount = Auth::user()->notifications()->where('read', false)->count();
         $unreadBadge = $unreadCount > 99 ? '99+' : (string) $unreadCount;
+        $previewNotifications = Auth::user()
+            ->notifications()
+            ->with('game')
+            ->latest()
+            ->limit(8)
+            ->get();
     }
 @endphp
 
@@ -13,6 +20,7 @@
     x-data="{
         menuOpen: false,
         userOpen: false,
+        notifOpen: false,
         dark: document.documentElement.classList.contains('dark'),
         init() {
             this.syncIcons();
@@ -23,6 +31,7 @@
                 if (e.key === 'Escape') {
                     this.menuOpen = false;
                     this.userOpen = false;
+                    this.notifOpen = false;
                 }
             });
             window.addEventListener('resize', () => {
@@ -43,11 +52,12 @@
         closeAll() {
             this.menuOpen = false;
             this.userOpen = false;
+            this.notifOpen = false;
         }
     }"
-    class="dh-nav fixed inset-x-0 top-0 z-50"
+    class="dh-nav fixed inset-x-0 top-0 z-[200]"
 >
-    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <div class="relative z-[201] mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <a href="{{ route('home') }}" class="inline-flex shrink-0 items-center gap-2.5" aria-label="DealHunt — início" @click="closeAll()">
             <img
                 src="{{ asset('images/brand/icon.png') }}"
@@ -56,12 +66,12 @@
                 height="36"
                 class="h-9 w-9 rounded-lg object-cover ring-1 ring-white/25 shadow-md"
             />
-            <span class="text-base font-extrabold tracking-wide text-white sm:text-lg">
+            <x-brand-wordmark class="hidden h-6 sm:block" />
+            <span class="text-base font-extrabold tracking-wide text-white sm:hidden">
                 Deal<span class="text-rose-200">Hunt</span>
             </span>
         </a>
 
-        {{-- Desktop primary links --}}
         <nav class="hidden items-center gap-1 lg:flex" aria-label="Principal">
             <a href="{{ route('home') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-white/85 hover:bg-white/10 hover:text-white {{ request()->routeIs('home') ? 'bg-white/15 text-white' : '' }}">Ofertas</a>
             <a href="{{ route('games.index') }}" class="rounded-lg px-3 py-2 text-sm font-semibold text-white/85 hover:bg-white/10 hover:text-white {{ request()->routeIs('games.index') ? 'bg-white/15 text-white' : '' }}">Jogos</a>
@@ -88,26 +98,76 @@
             </button>
 
             @auth
-                <a
-                    href="{{ route('notifications.index') }}"
-                    class="relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-white/85 hover:bg-white/10 hover:text-white"
-                    aria-label="Notificações"
-                    @click="closeAll()"
-                >
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                    </svg>
-                    @if($unreadCount > 0)
-                        <span class="absolute right-1.5 top-1.5 min-w-[1.1rem] rounded-full bg-white px-1 text-center text-[10px] font-bold leading-4 text-rose-700">{{ $unreadBadge }}</span>
-                    @endif
-                </a>
+                <div class="relative">
+                    <button
+                        type="button"
+                        @click="notifOpen = !notifOpen; userOpen = false; menuOpen = false"
+                        class="relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-white/85 hover:bg-white/10 hover:text-white"
+                        :aria-expanded="notifOpen.toString()"
+                        aria-label="Notificações"
+                    >
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        @if($unreadCount > 0)
+                            <span class="absolute right-1.5 top-1.5 min-w-[1.1rem] rounded-full bg-white px-1 text-center text-[10px] font-bold leading-4 text-rose-700" x-ref="notifBadge">{{ $unreadBadge }}</span>
+                        @endif
+                    </button>
+
+                    <div
+                        x-show="notifOpen"
+                        x-cloak
+                        @click.outside="notifOpen = false"
+                        x-transition.opacity.duration.150ms
+                        class="absolute right-0 mt-2 w-[min(100vw-1.5rem,22rem)] overflow-hidden rounded-2xl border border-rose-500/20 bg-stone-950 shadow-2xl"
+                    >
+                        <div class="flex items-center justify-between border-b border-white/10 px-4 py-3">
+                            <p class="text-sm font-bold text-white">Notificações</p>
+                            @if($unreadCount > 0)
+                                <form method="POST" action="{{ route('notifications.markAll') }}">
+                                    @csrf
+                                    <button type="submit" class="text-[11px] font-semibold text-rose-300 hover:text-rose-200">Marcar lidas</button>
+                                </form>
+                            @endif
+                        </div>
+                        <ul class="max-h-80 overflow-y-auto">
+                            @forelse($previewNotifications as $notification)
+                                <li class="border-b border-white/5 {{ $notification->read ? 'opacity-70' : 'bg-rose-950/30' }}">
+                                    <div class="px-4 py-3">
+                                        <p class="text-sm leading-snug {{ $notification->read ? 'text-stone-400' : 'font-semibold text-stone-100' }}">
+                                            {{ \Illuminate\Support\Str::limit($notification->message, 110) }}
+                                        </p>
+                                        <div class="mt-2 flex items-center justify-between gap-2">
+                                            <span class="text-[11px] text-stone-500">{{ $notification->created_at->diffForHumans() }}</span>
+                                            <div class="flex items-center gap-2">
+                                                @if($notification->game)
+                                                    <a href="{{ route('games.show', $notification->game) }}" class="text-[11px] font-semibold text-rose-300 hover:text-rose-200" @click="notifOpen=false">Ver jogo</a>
+                                                @endif
+                                                @if(! $notification->read)
+                                                    <form method="POST" action="{{ route('notifications.read', $notification->id) }}">
+                                                        @csrf
+                                                        <button type="submit" class="text-[11px] text-stone-400 hover:text-white">Lida</button>
+                                                    </form>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            @empty
+                                <li class="px-4 py-8 text-center text-sm text-stone-500">Nenhuma notificação ainda.</li>
+                            @endforelse
+                        </ul>
+                        <a href="{{ route('notifications.index') }}" class="block border-t border-white/10 px-4 py-3 text-center text-sm font-semibold text-rose-300 hover:bg-rose-950/40" @click="notifOpen=false">
+                            Ver todas
+                        </a>
+                    </div>
+                </div>
             @endauth
 
-            {{-- Desktop user menu --}}
             <div class="relative hidden lg:block">
                 <button
                     type="button"
-                    @click="userOpen = !userOpen; menuOpen = false"
+                    @click="userOpen = !userOpen; menuOpen = false; notifOpen = false"
                     class="inline-flex min-h-11 items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-semibold text-white/90 hover:bg-white/10"
                     :aria-expanded="userOpen.toString()"
                 >
@@ -130,13 +190,7 @@
                     @auth
                         <a href="{{ route('dashboard') }}" class="block px-4 py-2.5 text-sm text-stone-200 hover:bg-rose-950/50" @click="userOpen=false">Minha conta</a>
                         <a href="{{ route('wishlist.index') }}" class="block px-4 py-2.5 text-sm text-stone-200 hover:bg-rose-950/50" @click="userOpen=false">Wishlist</a>
-                        <a href="{{ route('notifications.index') }}" class="block px-4 py-2.5 text-sm text-stone-200 hover:bg-rose-950/50" @click="userOpen=false">
-                            Notificações
-                            @if($unreadCount > 0)
-                                <span class="ml-2 rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white">{{ $unreadBadge }}</span>
-                            @endif
-                        </a>
-                        <a href="{{ route('profile.edit') }}" class="block px-4 py-2.5 text-sm text-stone-200 hover:bg-rose-950/50" @click="userOpen=false">Perfil</a>
+                        <a href="{{ route('profile.edit') }}" class="block px-4 py-2.5 text-sm text-stone-200 hover:bg-rose-950/50" @click="userOpen=false">Editar conta</a>
                         @if(auth()->user()->is_admin)
                             <div class="my-1 border-t border-white/10"></div>
                             <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2.5 text-sm text-rose-300 hover:bg-rose-950/50" @click="userOpen=false">Painel admin</a>
@@ -153,11 +207,10 @@
                 </div>
             </div>
 
-            {{-- Mobile hamburger --}}
             <button
                 type="button"
-                class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-white hover:bg-white/10 lg:hidden"
-                @click="menuOpen = !menuOpen; userOpen = false"
+                class="relative z-[202] inline-flex h-11 w-11 items-center justify-center rounded-xl text-white hover:bg-white/10 lg:hidden"
+                @click="menuOpen = !menuOpen; userOpen = false; notifOpen = false"
                 :aria-expanded="menuOpen.toString()"
                 aria-controls="mobile-drawer"
                 aria-label="Abrir menu"
@@ -172,102 +225,79 @@
         </div>
     </div>
 
-    {{-- Mobile overlay + drawer --}}
-    <div
-        x-show="menuOpen"
-        x-cloak
-        class="fixed inset-0 z-[55] lg:hidden"
-        @keydown.escape.window="menuOpen = false"
-    >
+    <template x-teleport="body">
         <div
-            class="absolute inset-0 bg-black/55"
-            @click="menuOpen = false"
-            x-transition.opacity.duration.200ms
-        ></div>
-
-        <aside
-            id="mobile-drawer"
-            class="dh-drawer absolute right-0 top-0 h-full"
             x-show="menuOpen"
-            x-transition:enter="transform transition ease-out duration-200"
-            x-transition:enter-start="translate-x-full"
-            x-transition:enter-end="translate-x-0"
-            x-transition:leave="transform transition ease-in duration-150"
-            x-transition:leave-start="translate-x-0"
-            x-transition:leave-end="translate-x-full"
-            @click.outside="menuOpen = false"
+            x-cloak
+            class="fixed inset-0 z-[300] lg:hidden"
+            @keydown.escape.window="menuOpen = false"
         >
-            <div class="flex items-center justify-between border-b border-rose-500/15 px-4 py-4">
-                <div class="min-w-0">
-                    @auth
-                        <p class="truncate text-sm font-bold">{{ Auth::user()->name }}</p>
-                        <p class="text-xs" style="color: var(--dh-text-muted)">Conta DealHunt</p>
-                    @else
-                        <p class="text-sm font-bold">Menu</p>
-                        <p class="text-xs" style="color: var(--dh-text-muted)">Explore ofertas</p>
-                    @endauth
-                </div>
-                <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-rose-500/10" @click="menuOpen = false" aria-label="Fechar menu">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
+            <div
+                class="absolute inset-0 bg-black/60"
+                @click="menuOpen = false"
+                x-transition.opacity.duration.200ms
+            ></div>
 
-            <nav class="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Menu mobile">
-                <a href="{{ route('home') }}" class="dh-drawer-link" @click="menuOpen=false" @if(request()->routeIs('home')) aria-current="page" @endif>
-                    <svg class="h-5 w-5 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                    Ofertas
-                </a>
-                <a href="{{ route('games.index') }}" class="dh-drawer-link" @click="menuOpen=false" @if(request()->routeIs('games.index')) aria-current="page" @endif>
-                    <svg class="h-5 w-5 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h8m-9-4h10a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8a2 2 0 012-2z"/></svg>
-                    Jogos
-                </a>
-                <a href="{{ route('games.free') }}" class="dh-drawer-link" @click="menuOpen=false" @if(request()->routeIs('games.free')) aria-current="page" @endif>
-                    <svg class="h-5 w-5 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/></svg>
-                    Grátis agora
-                </a>
+            <aside
+                id="mobile-drawer"
+                class="dh-drawer absolute right-0 top-0 h-full"
+                x-show="menuOpen"
+                x-transition:enter="transform transition ease-out duration-200"
+                x-transition:enter-start="translate-x-full"
+                x-transition:enter-end="translate-x-0"
+                x-transition:leave="transform transition ease-in duration-150"
+                x-transition:leave-start="translate-x-0"
+                x-transition:leave-end="translate-x-full"
+            >
+                <div class="flex items-center justify-between border-b border-rose-500/15 px-4 py-4">
+                    <div class="min-w-0">
+                        @auth
+                            <p class="truncate text-sm font-bold">{{ Auth::user()->name }}</p>
+                            <p class="text-xs" style="color: var(--dh-text-muted)">Conta DealHunt</p>
+                        @else
+                            <p class="text-sm font-bold">Menu</p>
+                            <p class="text-xs" style="color: var(--dh-text-muted)">Explore ofertas</p>
+                        @endauth
+                    </div>
+                    <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-rose-500/10" @click="menuOpen = false" aria-label="Fechar menu">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <nav class="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Menu mobile">
+                    <a href="{{ route('home') }}" class="dh-drawer-link" @click="menuOpen=false" @if(request()->routeIs('home')) aria-current="page" @endif>Ofertas</a>
+                    <a href="{{ route('games.index') }}" class="dh-drawer-link" @click="menuOpen=false" @if(request()->routeIs('games.index')) aria-current="page" @endif>Jogos</a>
+                    <a href="{{ route('games.free') }}" class="dh-drawer-link" @click="menuOpen=false" @if(request()->routeIs('games.free')) aria-current="page" @endif>Grátis agora</a>
+                    @auth
+                        <div class="my-2 border-t border-rose-500/15"></div>
+                        <a href="{{ route('dashboard') }}" class="dh-drawer-link" @click="menuOpen=false">Minha conta</a>
+                        <a href="{{ route('wishlist.index') }}" class="dh-drawer-link" @click="menuOpen=false">Wishlist</a>
+                        <a href="{{ route('notifications.index') }}" class="dh-drawer-link" @click="menuOpen=false">
+                            <span class="flex-1">Notificações</span>
+                            @if($unreadCount > 0)
+                                <span class="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white">{{ $unreadBadge }}</span>
+                            @endif
+                        </a>
+                        <a href="{{ route('profile.edit') }}" class="dh-drawer-link" @click="menuOpen=false">Editar conta</a>
+                        @if(auth()->user()->is_admin)
+                            <a href="{{ route('admin.dashboard') }}" class="dh-drawer-link" @click="menuOpen=false">Painel admin</a>
+                        @endif
+                    @else
+                        <div class="my-2 border-t border-rose-500/15"></div>
+                        <a href="{{ route('login') }}" class="dh-drawer-link" @click="menuOpen=false">Entrar</a>
+                        <a href="{{ route('register') }}" class="dh-drawer-link" @click="menuOpen=false">Criar conta</a>
+                    @endauth
+                </nav>
 
                 @auth
-                    <div class="my-2 border-t border-rose-500/15"></div>
-                    <a href="{{ route('dashboard') }}" class="dh-drawer-link" @click="menuOpen=false" @if(request()->routeIs('dashboard')) aria-current="page" @endif>
-                        <svg class="h-5 w-5 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                        Minha conta
-                    </a>
-                    <a href="{{ route('wishlist.index') }}" class="dh-drawer-link" @click="menuOpen=false" @if(request()->routeIs('wishlist.*')) aria-current="page" @endif>
-                        <svg class="h-5 w-5 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-                        Wishlist
-                    </a>
-                    <a href="{{ route('notifications.index') }}" class="dh-drawer-link" @click="menuOpen=false" @if(request()->routeIs('notifications.*')) aria-current="page" @endif>
-                        <svg class="h-5 w-5 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                        <span class="flex-1">Notificações</span>
-                        @if($unreadCount > 0)
-                            <span class="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white">{{ $unreadBadge }}</span>
-                        @endif
-                    </a>
-                    <a href="{{ route('profile.edit') }}" class="dh-drawer-link" @click="menuOpen=false" @if(request()->routeIs('profile.*')) aria-current="page" @endif>
-                        <svg class="h-5 w-5 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                        Perfil
-                    </a>
-                    @if(auth()->user()->is_admin)
-                        <a href="{{ route('admin.dashboard') }}" class="dh-drawer-link" @click="menuOpen=false">
-                            <svg class="h-5 w-5 shrink-0 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                            Painel admin
-                        </a>
-                    @endif
-                @else
-                    <div class="my-2 border-t border-rose-500/15"></div>
-                    <a href="{{ route('login') }}" class="dh-drawer-link" @click="menuOpen=false">Entrar</a>
-                    <a href="{{ route('register') }}" class="dh-drawer-link" @click="menuOpen=false">Criar conta</a>
+                    <div class="border-t border-rose-500/15 p-3">
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="dh-btn-ghost w-full">Sair</button>
+                        </form>
+                    </div>
                 @endauth
-            </nav>
-
-            @auth
-                <div class="border-t border-rose-500/15 p-3">
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="dh-btn-ghost w-full">Sair</button>
-                    </form>
-                </div>
-            @endauth
-        </aside>
-    </div>
+            </aside>
+        </div>
+    </template>
 </header>

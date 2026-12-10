@@ -21,7 +21,19 @@ class HomeController extends Controller
             ->whereNotNull('store_name')
             ->where('store_name', '!=', '')
             ->pluck('store_name')
-            ->sort()
+            ->map(fn ($name) => \App\Support\StoreCatalog::displayName((string) $name))
+            ->unique()
+            ->sort(function (string $a, string $b) {
+                $fallback = \App\Support\StoreCatalog::FALLBACK_LABEL;
+                if ($a === $fallback) {
+                    return 1;
+                }
+                if ($b === $fallback) {
+                    return -1;
+                }
+
+                return strcasecmp($a, $b);
+            })
             ->values();
 
         $topGames = Game::valid()

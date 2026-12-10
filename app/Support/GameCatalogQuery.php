@@ -19,7 +19,15 @@ class GameCatalogQuery
     {
         if ($request->filled('search')) {
             $term = trim((string) $request->input('search'));
-            $query->where('title', 'like', '%'.$term.'%');
+            $like = '%'.$term.'%';
+            $query->where(function (Builder $q) use ($like, $term): void {
+                $q->where('title', 'like', $like)
+                    ->orWhere('store_name', 'like', $like);
+
+                if (ctype_digit($term)) {
+                    $q->orWhere('steam_app_id', (int) $term);
+                }
+            });
         }
 
         if ($request->filled('store')) {

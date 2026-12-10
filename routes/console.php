@@ -46,3 +46,15 @@ Schedule::command('notifications:prune --read --older-than=30')
     ->at('03:30')
     ->withoutOverlapping()
     ->description('Remove notificações lidas com mais de 30 dias');
+
+Schedule::command('games:normalize-stores')
+    ->daily()
+    ->at('04:00')
+    ->withoutOverlapping()
+    ->description('Normaliza nomes de lojas (CheapShark IDs)');
+
+Schedule::command('currency:update-rates')
+    ->daily()
+    ->at('05:00')
+    ->withoutOverlapping()
+    ->description('Atualiza taxas de câmbio');

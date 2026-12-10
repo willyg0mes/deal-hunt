@@ -42,7 +42,7 @@ class FetchDealsCommand extends Command
                 
                 // Buscar deals da API CheapShark (exige User-Agent descritivo)
                 $response = \App\Support\CheapShark::http(30)->get('https://www.cheapshark.com/api/1.0/deals', [
-                    'storeID' => '1,7,8,11,13,15,25,27,28,30,31,33,34,35', // Principais lojas
+                    'storeID' => \App\Support\StoreCatalog::preferredStoreIdsCsv(),
                     'upperPrice' => 200,
                     'pageSize' => $currentPageSize,
                     'pageNumber' => $page,
@@ -88,24 +88,10 @@ class FetchDealsCommand extends Command
                     ?? Game::where('title', $deal['title'])->where('store', (string) $deal['storeID'])->first()
                     ?? Game::where('title', $deal['title'])->first();
 
-                $storeMapping = [
-                    '1' => 'Steam',
-                    '7' => 'GOG',
-                    '8' => 'Origin',
-                    '11' => 'Humble Store',
-                    '13' => 'Uplay',
-                    '15' => 'Fanatical',
-                    '25' => 'Epic Games',
-                    '27' => 'GamesPlanet',
-                    '28' => 'Gamesload',
-                    '30' => 'GamersGate',
-                    '31' => 'Games Republic',
-                    '33' => 'GameBillet',
-                    '34' => 'Voidu',
-                    '35' => 'NOCTRE',
-                ];
-
-                $storeName = $storeMapping[$deal['storeID']] ?? 'Desconhecida';
+                $storeName = \App\Support\StoreCatalog::resolve(
+                    (string) ($deal['storeID'] ?? ''),
+                    null
+                );
                 $dealUrl = 'https://www.cheapshark.com/redirect?dealID='.$deal['dealID'];
                 $payload = [
                     'title' => $deal['title'],
@@ -257,6 +243,12 @@ class FetchDealsCommand extends Command
             ]);
 
             $this->info('✅ Busca de deals e jogos gratuitos concluída com sucesso!');
+            \Illuminate\Support\Facades\Cache::put(
+                'dealhunt:last_fetch_deals',
+                now()->toDateTimeString(),
+                now()->addDays(14)
+            );
+
             return 0;
 
         } catch (\Exception $e) {

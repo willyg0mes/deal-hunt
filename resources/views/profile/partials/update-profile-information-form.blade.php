@@ -1,7 +1,7 @@
 <section>
     <header>
-        <h2 class="text-base font-bold text-white sm:text-lg">Informações do perfil</h2>
-        <p class="mt-1 text-sm text-stone-400">Atualize nome, e-mail e preferências.</p>
+        <h2 class="text-base font-bold sm:text-lg" style="color: var(--dh-text)">Informações do perfil</h2>
+        <p class="mt-1 text-sm" style="color: var(--dh-text-muted)">Atualize nome, e-mail e preferências.</p>
     </header>
 
     <form method="post" action="{{ route('profile.update') }}" class="mt-4 space-y-4">
@@ -9,7 +9,7 @@
         @method('patch')
 
         <div>
-            <label for="name" class="mb-1 block text-sm font-medium text-stone-300">Nome</label>
+            <label for="name" class="mb-1 block text-sm font-medium" style="color: var(--dh-text)">Nome</label>
             <input type="text" name="name" id="name" value="{{ old('name', auth()->user()->name) }}" class="dh-input" />
             @error('name')
                 <p class="mt-1 text-sm text-rose-400">{{ $message }}</p>
@@ -17,7 +17,7 @@
         </div>
 
         <div>
-            <label for="email" class="mb-1 block text-sm font-medium text-stone-300">E-mail</label>
+            <label for="email" class="mb-1 block text-sm font-medium" style="color: var(--dh-text)">E-mail</label>
             <input type="email" name="email" id="email" value="{{ old('email', auth()->user()->email) }}" class="dh-input" />
             @error('email')
                 <p class="mt-1 text-sm text-rose-400">{{ $message }}</p>
@@ -26,7 +26,7 @@
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-                <label for="currency" class="mb-1 block text-sm font-medium text-stone-300">Moeda</label>
+                <label for="currency" class="mb-1 block text-sm font-medium" style="color: var(--dh-text)">Moeda</label>
                 <select name="currency" id="currency" class="dh-input">
                     @php
                         $currencyService = app(\App\Services\CurrencyConversionService::class);
@@ -45,7 +45,7 @@
             </div>
 
             <div>
-                <label for="locale" class="mb-1 block text-sm font-medium text-stone-300">Idioma</label>
+                <label for="locale" class="mb-1 block text-sm font-medium" style="color: var(--dh-text)">Idioma</label>
                 <select name="locale" id="locale" class="dh-input">
                     @php
                         $userLocale = old('locale', auth()->user()->locale ?? 'pt-BR');

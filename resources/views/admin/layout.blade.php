@@ -162,8 +162,10 @@
 
     <!-- Scripts -->
     <script>
-        // Fetch deals functionality with improved UX
-        document.getElementById('fetch-deals-btn').addEventListener('click', function() {
+        // Fetch deals functionality with improved UX (legado — botões removidos da nav)
+        const fetchDealsBtnLegacy = document.getElementById('fetch-deals-btn');
+        if (!fetchDealsBtnLegacy) { /* nav sem botões manuais */ } else
+        fetchDealsBtnLegacy.addEventListener('click', function() {
             const btn = this;
             const spinner = document.getElementById('loading-spinner');
             const originalText = btn.innerHTML;

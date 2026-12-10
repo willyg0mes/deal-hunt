@@ -7,7 +7,7 @@
 @endphp
 
 <article {{ $attributes->merge(['class' => 'dh-game-card group']) }}>
-    <a href="{{ route('games.show', $game) }}" class="dh-cover-zoom relative block w-full overflow-hidden bg-stone-900" style="aspect-ratio: 460 / 280;">
+    <a href="{{ route('games.show', $game) }}" class="dh-cover-zoom relative block w-full overflow-hidden bg-stone-900 aspect-[460/300] sm:aspect-[460/280]">
         <img
             src="{{ $game->optimized_image }}"
             alt="{{ $game->title }}"

@@ -2,52 +2,59 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\Game;
+use App\Support\StoreCatalog;
+use Illuminate\Console\Command;
 
 class NormalizeStoreNames extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'games:normalize-stores';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Normaliza os nomes das lojas no banco de dados';
+    protected $description = 'Resolve e normaliza nomes de lojas (CheapShark IDs → canônico; fallback Outra loja)';
 
-    /**
-     * Execute the console command.
-     */
-    public function handle()
+    public function handle(): int
     {
-        $this->info('Iniciando normalização dos nomes das lojas...');
-        
+        $this->info('Normalizando nomes de lojas…');
+
         $updated = 0;
-        
-        // Atualizar todos os jogos que não têm store_name preenchido
-        Game::whereNull('store_name')->orWhere('store_name', '')->chunk(100, function($games) use (&$updated) {
+
+        Game::query()->orderBy('id')->chunkById(200, function ($games) use (&$updated) {
             foreach ($games as $game) {
-                $storeName = $game->store_name; // Isso vai calcular o nome usando o accessor
-                $game->update(['store_name' => $storeName]);
+                $rawName = $game->getAttributes()['store_name'] ?? null;
+                $storeId = isset($game->getAttributes()['store'])
+                    ? (string) $game->getAttributes()['store']
+                    : null;
+
+                $resolved = StoreCatalog::resolve($storeId, $rawName);
+
+                if ((string) $rawName === $resolved) {
+                    continue;
+                }
+
+                $game->forceFill(['store_name' => $resolved])->saveQuietly();
                 $updated++;
             }
         });
-        
-        $this->info("Total de jogos atualizados: {$updated}");
-        $this->info('Normalização concluída!');
-        
-        // Mostrar lojas normalizadas
-        $this->info('Lojas normalizadas no banco:');
-        $stores = Game::distinct()->pluck('store_name')->sort();
-        foreach ($stores as $store) {
-            $count = Game::where('store_name', $store)->count();
-            $this->line("- {$store}: {$count} jogos");
+
+        \Illuminate\Support\Facades\Cache::put(
+            'dealhunt:last_normalize_stores',
+            now()->toDateTimeString(),
+            now()->addDays(14)
+        );
+
+        $this->info("Jogos atualizados: {$updated}");
+
+        $stores = Game::query()
+            ->selectRaw('store_name, COUNT(*) as total')
+            ->groupBy('store_name')
+            ->orderByDesc('total')
+            ->get();
+
+        foreach ($stores as $row) {
+            $label = $row->store_name ?: '(vazio)';
+            $this->line("- {$label}: {$row->total}");
         }
+
+        return self::SUCCESS;
     }
 }

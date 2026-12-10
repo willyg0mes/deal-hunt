@@ -1,7 +1,7 @@
 <section>
     <header>
-        <h2 class="text-base font-bold text-white sm:text-lg">Atualizar senha</h2>
-        <p class="mt-1 text-sm text-stone-400">Use uma senha longa e única para proteger a conta.</p>
+        <h2 class="text-base font-bold sm:text-lg" style="color: var(--dh-text)">Atualizar senha</h2>
+        <p class="mt-1 text-sm" style="color: var(--dh-text-muted)">Use uma senha longa e única para proteger a conta.</p>
     </header>
 
     <form method="post" action="{{ route('profile.password.update') }}" class="mt-4 space-y-4">
@@ -9,7 +9,7 @@
         @method('put')
 
         <div>
-            <label for="update_password_current_password" class="mb-1 block text-sm font-medium text-stone-300">Senha atual</label>
+            <label for="update_password_current_password" class="mb-1 block text-sm font-medium" style="color: var(--dh-text)">Senha atual</label>
             <input id="update_password_current_password" name="current_password" type="password" class="dh-input" autocomplete="current-password" />
             @error('current_password', 'updatePassword')
                 <p class="mt-1 text-sm text-rose-400">{{ $message }}</p>

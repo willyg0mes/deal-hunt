@@ -103,6 +103,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/fetch-deals', [App\Http\Controllers\Admin\DashboardController::class, 'fetchDeals'])->name('fetch-deals');
     Route::post('/fetch-free-games', [App\Http\Controllers\Admin\DashboardController::class, 'fetchFreeGames'])->name('fetch-free-games');
     Route::post('/sync-steam-free', [App\Http\Controllers\Admin\DashboardController::class, 'syncSteamFree'])->name('sync-steam-free');
+    Route::post('/normalize-stores', [App\Http\Controllers\Admin\DashboardController::class, 'normalizeStores'])->name('normalize-stores');
     Route::get('/deals/progress', [App\Http\Controllers\Admin\DashboardController::class, 'dealsProgress'])->name('deals.progress');
     
     // Rotas para limpeza de deals expirados

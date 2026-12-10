@@ -71,22 +71,42 @@
     }"
     class="mb-6"
 >
+    <div class="dh-sticky-search">
+        <div class="flex flex-wrap items-center gap-2">
+            <div class="relative min-w-0 flex-1">
+                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" style="color: var(--dh-text-muted)" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input
+                    x-model="search"
+                    @input.debounce.300="updateFilters()"
+                    type="search"
+                    enterkeyhint="search"
+                    placeholder="Buscar jogo, loja ou Steam AppID…"
+                    class="{{ $inputClass }} !pl-10"
+                    aria-label="Buscar ofertas"
+                />
+            </div>
+            <select x-model="sort" @change="updateFilters()" class="{{ $inputClass }} w-full sm:w-auto sm:min-w-[11rem]" aria-label="Ordenar">
+                <option value="discount_desc">Maior desconto</option>
+                <option value="price_asc">Menor preço</option>
+                <option value="price_desc">Maior preço</option>
+                <option value="title_asc">Nome A–Z</option>
+                <option value="newest">Mais recentes</option>
+            </select>
+        </div>
+    </div>
+
     <div class="dh-panel p-4 sm:p-5">
         <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
                 <h2 class="text-lg font-extrabold tracking-tight" style="color: var(--dh-text)">Explorar ofertas</h2>
-                <p class="mt-0.5 text-xs" style="color: var(--dh-text-muted)">Busca, loja, categoria, preço e ordenação</p>
+                <p class="mt-0.5 text-xs" style="color: var(--dh-text-muted)">Filtre por loja, categoria e faixa de preço</p>
             </div>
             <button type="button" @click="clearFilters()" class="text-xs underline-offset-2 hover:underline" style="color: var(--dh-text-muted)">
                 Limpar filtros
             </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="sm:col-span-2">
-                <label class="{{ $labelClass }}">Buscar</label>
-                <input x-model="search" @input.debounce.400="updateFilters()" type="search" placeholder="Nome do jogo..." class="{{ $inputClass }}" />
-            </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div>
                 <label class="{{ $labelClass }}">Categoria</label>
                 <select x-model="category" @change="updateFilters()" class="{{ $inputClass }}">
@@ -105,29 +125,20 @@
                     @endforeach
                 </select>
             </div>
-        </div>
-
-        <div class="mt-3 flex flex-wrap items-center gap-3">
-            <button type="button" @click="openAdvanced = !openAdvanced" class="text-xs font-medium text-red-400 hover:text-red-300">
-                <span x-text="openAdvanced ? 'Ocultar opções' : 'Mais opções'"></span>
-            </button>
-            <label class="inline-flex items-center gap-2 text-xs text-gray-300 cursor-pointer select-none">
-                <input type="checkbox" x-model="free" @change="updateFilters()" class="rounded border-gray-600 bg-gray-800 text-red-600 focus:ring-red-500" />
-                Só grátis
-            </label>
-            <div class="ml-auto flex items-center gap-2">
-                <label class="{{ $labelClass }} mb-0">Ordenar</label>
-                <select x-model="sort" @change="updateFilters()" class="{{ $inputClass }} w-auto min-w-[10rem]">
-                    <option value="discount_desc">Maior desconto</option>
-                    <option value="price_asc">Menor preço</option>
-                    <option value="price_desc">Maior preço</option>
-                    <option value="title_asc">Nome A–Z</option>
-                    <option value="newest">Mais recentes</option>
-                </select>
+            <div class="flex items-end">
+                <label class="inline-flex min-h-11 w-full cursor-pointer select-none items-center gap-2 rounded-xl border px-3 text-sm" style="border-color: var(--dh-border); color: var(--dh-text)">
+                    <input type="checkbox" x-model="free" @change="updateFilters()" class="rounded border-stone-500 text-rose-600 focus:ring-rose-500" />
+                    Só grátis
+                </label>
+            </div>
+            <div class="flex items-end">
+                <button type="button" @click="openAdvanced = !openAdvanced" class="dh-btn-ghost w-full !min-h-11 text-xs sm:text-sm">
+                    <span x-text="openAdvanced ? 'Ocultar preço/desconto' : 'Preço e desconto'"></span>
+                </button>
             </div>
         </div>
 
-        <div x-show="openAdvanced" x-cloak class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-gray-700/50 pt-4">
+        <div x-show="openAdvanced" x-cloak class="mt-4 grid grid-cols-1 gap-3 border-t pt-4 sm:grid-cols-3" style="border-color: var(--dh-border)">
             @if($showDiscount)
             <div>
                 <label class="{{ $labelClass }}">Desconto mín. (%)</label>
@@ -146,12 +157,12 @@
             @endif
         </div>
 
-        <div x-show="loading" class="flex items-center justify-center gap-2 text-gray-300 mt-4">
-            <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <div x-show="loading" class="mt-4 flex items-center justify-center gap-2 text-sm" style="color: var(--dh-text-muted)">
+            <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            <span class="text-sm">Buscando…</span>
+            <span>Buscando…</span>
         </div>
     </div>
 </div>
