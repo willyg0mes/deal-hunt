@@ -29,6 +29,7 @@ Route::middleware(['web'])->group(function () {
     // Rotas públicas - não requerem autenticação (rotas específicas antes de /games/{game})
     Route::get('/games', [GameController::class, 'index'])->name('games.index');
     Route::get('/games/free', [GameController::class, 'free'])->name('games.free');
+    Route::get('/games/{game}/hover-preview', [GameController::class, 'hoverPreview'])->name('games.hover-preview');
     Route::get('/games/{game}', [GameController::class, 'show'])->name('games.show');
 
     Route::middleware(['auth', 'verified'])->group(function () {

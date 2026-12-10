@@ -36,4 +36,5 @@
 
 <script>
     window.DealHuntCatalog?.apply();
+    window.DealHuntHoverPreview?.bind();
 </script>

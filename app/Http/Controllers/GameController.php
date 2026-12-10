@@ -7,7 +7,9 @@ use App\Models\Game;
 use App\Services\RawgService;
 use App\Services\SteamStoreService;
 use App\Support\GameCatalogQuery;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class GameController extends Controller
@@ -50,6 +52,70 @@ class GameController extends Controller
         $similarGames = $this->findSimilarGames($game, $rawgData);
 
         return view('games.show', compact('game', 'rawgData', 'relatedOffers', 'similarGames'));
+    }
+
+    /**
+     * Prévia estilo Steam no hover do card (trailer + descrição curta).
+     */
+    public function hoverPreview(Game $game, SteamStoreService $steam, RawgService $rawg): JsonResponse
+    {
+        $payload = Cache::remember("game:hover-preview:v1:{$game->id}", now()->addHours(12), function () use ($game, $steam, $rawg) {
+            $game->loadMissing(['categories', 'translations']);
+
+            $catalog = $steam->getCatalogDetails($game);
+            if (! $catalog) {
+                $catalog = $rawg->getGameDetails($game->title);
+            }
+
+            $movie = null;
+            $firstMovie = is_array($catalog['movies'][0] ?? null) ? $catalog['movies'][0] : null;
+            if ($firstMovie) {
+                $mp4 = $firstMovie['mp4'] ?? null;
+                $webm = $firstMovie['webm'] ?? null;
+                if ($mp4 || $webm) {
+                    $movie = [
+                        'mp4' => $mp4,
+                        'webm' => $webm,
+                        'poster' => $firstMovie['poster'] ?? null,
+                    ];
+                }
+            }
+
+            $short = trim((string) ($catalog['short_description'] ?? ''));
+            if ($short === '') {
+                $short = trim((string) ($game->getBestDescription($catalog) ?? ''));
+            }
+            if ($short !== '') {
+                $short = Str::limit(strip_tags($short), 220, '…');
+            } else {
+                $short = null;
+            }
+
+            $genres = collect($catalog['genres'] ?? [])
+                ->pluck('name')
+                ->filter()
+                ->take(4)
+                ->values()
+                ->all();
+
+            if ($genres === []) {
+                $genres = $game->categories->pluck('name')->take(4)->values()->all();
+            }
+
+            return [
+                'id' => $game->id,
+                'title' => $game->title,
+                'url' => route('games.show', $game),
+                'image' => $game->optimized_image,
+                'short_description' => $short,
+                'video' => $movie,
+                'genres' => $genres,
+                'store' => $game->store_name,
+                'discount' => (int) $game->discount_percent,
+            ];
+        });
+
+        return response()->json($payload);
     }
 
     public function offers(Game $game)

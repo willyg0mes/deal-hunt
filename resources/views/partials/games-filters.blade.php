@@ -61,6 +61,7 @@
                 if (list) list.innerHTML = html;
                 window.DealHuntCatalog?.apply();
                 window.DealHuntImages?.hydrate(list || document);
+                window.DealHuntHoverPreview?.bind(list || document);
                 this.loading = false;
             })
             .catch(() => { this.loading = false; });

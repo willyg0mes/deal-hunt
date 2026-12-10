@@ -6,7 +6,12 @@
         : false;
 @endphp
 
-<article {{ $attributes->merge(['class' => 'dh-game-card group']) }}>
+<article
+    {{ $attributes->merge(['class' => 'dh-game-card group']) }}
+    data-hover-preview
+    data-preview-url="{{ route('games.hover-preview', $game) }}"
+    data-preview-title="{{ $game->title }}"
+>
     <a href="{{ route('games.show', $game) }}" class="dh-cover-zoom dh-img-shell is-loading relative block w-full overflow-hidden bg-stone-900 aspect-[460/300] sm:aspect-[460/280]">
         <img
             src="{{ $game->optimized_image }}"
