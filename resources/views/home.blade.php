@@ -98,8 +98,9 @@
         @endif
 
         @if(isset($freeNowGames) && $freeNowGames->isNotEmpty())
-        <section class="mb-8 sm:mb-10">
+        <section class="dh-free-now-section relative mb-8 sm:mb-10">
             <x-section-header
+                class="relative z-0"
                 title="Grátis agora na Steam"
                 subtitle="Promoções temporárias — pegue antes que acabe"
                 :href="route('games.free')"

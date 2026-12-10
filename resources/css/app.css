@@ -243,7 +243,10 @@
     }
 
     .dh-free-rail {
-        @apply flex gap-3 overflow-x-auto pb-2;
+        @apply relative z-[2] flex gap-3 overflow-x-auto pb-3;
+        /* espaço pro lift/scale do hover não encostar/clipar no título acima */
+        margin-top: -0.35rem;
+        padding-top: 0.85rem;
         scroll-snap-type: x mandatory;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: thin;
@@ -252,6 +255,18 @@
     .dh-free-rail > * {
         scroll-snap-align: start;
         flex: 0 0 min(78%, 280px);
+        position: relative;
+        z-index: 1;
+    }
+
+    .dh-free-rail > a:hover,
+    .dh-free-rail > a:focus-visible {
+        z-index: 5;
+    }
+
+    /* Lift um pouco mais baixo nesta rail: sobe menos em direção ao título */
+    .dh-free-rail > a.dh-card-lift:hover {
+        transform: translateY(-2px) scale(1.02);
     }
 
     @media (min-width: 640px) {
