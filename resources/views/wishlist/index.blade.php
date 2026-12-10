@@ -18,11 +18,14 @@
                 </p>
             </div>
             @if(!$games->isEmpty())
-                <div class="rounded-xl border border-rose-500/15 bg-stone-950/60 px-4 py-3 sm:text-right">
-                    <p class="text-xs text-stone-500">Valor atual estimado</p>
-                    <p class="text-xl font-extrabold tabular-nums text-emerald-400">
-                        <x-price :price="$games->sum('sale_price')" />
-                    </p>
+                <div class="flex flex-wrap items-center gap-3 sm:justify-end">
+                    @include('partials.catalog-layout-switcher')
+                    <div class="rounded-xl border border-rose-500/15 bg-stone-950/60 px-4 py-3 sm:text-right">
+                        <p class="text-xs text-stone-500">Valor atual estimado</p>
+                        <p class="text-xl font-extrabold tabular-nums text-emerald-400">
+                            <x-price :price="$games->sum('sale_price')" />
+                        </p>
+                    </div>
                 </div>
             @endif
         </div>
@@ -44,10 +47,12 @@
             </div>
         </div>
     @else
-        <div class="dh-stagger mb-8 grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3 2xl:grid-cols-4">
-            @foreach($games as $game)
-                <x-game-card :game="$game" />
-            @endforeach
+        <div class="dh-catalog dh-catalog--grid mb-8" data-catalog-root data-layout="grid">
+            <div class="dh-stagger dh-catalog-grid">
+                @foreach($games as $game)
+                    <x-game-card :game="$game" />
+                @endforeach
+            </div>
         </div>
 
         <div class="dh-panel p-4 sm:p-6">

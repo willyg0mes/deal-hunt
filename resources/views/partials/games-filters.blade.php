@@ -53,6 +53,7 @@
             .then(html => {
                 const el = document.getElementById('games-list');
                 if (el) el.innerHTML = html;
+                window.DealHuntCatalog?.apply();
                 this.loading = false;
             })
             .catch(() => { this.loading = false; });
@@ -85,13 +86,14 @@
                     aria-label="Buscar ofertas"
                 />
             </div>
-            <select x-model="sort" @change="updateFilters()" class="{{ $inputClass }} w-full sm:w-auto sm:min-w-[11rem]" aria-label="Ordenar">
+            <select x-model="sort" @change="updateFilters()" class="{{ $inputClass }} w-full min-[420px]:w-auto min-[420px]:min-w-[10.5rem]" aria-label="Ordenar">
                 <option value="discount_desc">Maior desconto</option>
                 <option value="price_asc">Menor preço</option>
                 <option value="price_desc">Maior preço</option>
                 <option value="title_asc">Nome A–Z</option>
                 <option value="newest">Mais recentes</option>
             </select>
+            @include('partials.catalog-layout-switcher')
         </div>
     </div>
 
@@ -168,14 +170,17 @@
 </div>
 @else
 <form method="GET" action="{{ $action }}" class="dh-panel mb-6 p-4 sm:p-5">
-    <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
             <h2 class="text-lg font-bold tracking-tight" style="color: var(--dh-text)">Filtros</h2>
-            <p class="text-xs text-gray-400 mt-0.5">Refine a busca</p>
+            <p class="mt-0.5 text-xs" style="color: var(--dh-text-muted)">Refine a busca e alterne a grade</p>
         </div>
-        @if(request()->hasAny(\App\Support\GameCatalogQuery::filterKeys()))
-            <a href="{{ $action }}" class="text-xs underline-offset-2 hover:underline" style="color: var(--dh-text-muted)">Limpar filtros</a>
-        @endif
+        <div class="flex flex-wrap items-center gap-3">
+            @include('partials.catalog-layout-switcher')
+            @if(request()->hasAny(\App\Support\GameCatalogQuery::filterKeys()))
+                <a href="{{ $action }}" class="text-xs underline-offset-2 hover:underline" style="color: var(--dh-text-muted)">Limpar filtros</a>
+            @endif
+        </div>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

@@ -21,7 +21,7 @@
         'showPrice' => true,
     ])
 
-    <div id="games-results">
+    <div id="games-results" class="dh-catalog dh-catalog--grid" data-catalog-root data-layout="grid">
         @include('partials.games-list', ['games' => $games])
     </div>
 </div>

@@ -72,7 +72,7 @@
         </div>
     </a>
 
-    <div class="absolute right-2.5 top-12 z-[2] sm:top-14">
+    <div class="dh-card-wish absolute right-2.5 top-12 z-[2] sm:top-14">
         @auth
             <form method="POST" action="{{ route('wishlist.toggle', $game) }}" class="wishlist-form" data-game-id="{{ $game->id }}" @click.stop>
                 @csrf
