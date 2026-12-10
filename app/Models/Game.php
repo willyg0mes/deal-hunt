@@ -249,15 +249,15 @@ class Game extends Model
     public function coverObjectFitClass(): string
     {
         return $this->prefersContainFit()
-            ? 'object-contain object-center'
-            : 'object-cover object-center';
+            ? 'dh-fit-contain'
+            : 'dh-fit-cover';
     }
 
     public function heroObjectFitClass(): string
     {
         return $this->prefersContainFit()
-            ? 'object-contain object-center'
-            : 'object-cover object-[center_20%]';
+            ? 'dh-fit-contain'
+            : 'dh-fit-cover-hero';
     }
 
     /**

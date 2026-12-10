@@ -18,12 +18,22 @@
                             <div class="swiper-slide">
                                 <a href="{{ route('games.show', $heroGame) }}" class="dh-hero group block rounded-none border-0">
                                     <div class="dh-img-shell is-loading absolute inset-0">
+                                        @if($heroGame->prefersContainFit())
+                                            <img
+                                                src="{{ $heroGame->hero_image }}"
+                                                alt=""
+                                                aria-hidden="true"
+                                                class="dh-hero-backdrop"
+                                                loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
+                                                decoding="async"
+                                            />
+                                        @endif
                                         <img
                                             src="{{ $heroGame->hero_image }}"
                                             @if($heroGame->hero_image_srcset) srcset="{{ $heroGame->hero_image_srcset }}" @endif
                                             sizes="(max-width: 1600px) 100vw, 1600px"
                                             alt="{{ $heroGame->title }}"
-                                            class="h-full w-full {{ $heroGame->heroObjectFitClass() }} transition duration-700 group-hover:scale-[1.015] group-hover:brightness-105"
+                                            class="dh-hero-foreground h-full w-full {{ $heroGame->heroObjectFitClass() }} transition duration-700 group-hover:scale-[1.015] group-hover:brightness-105"
                                             width="1920"
                                             height="620"
                                             loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
@@ -398,6 +408,7 @@
 }
 .featured-media img.dh-fit-contain {
     object-fit: contain;
+    object-position: center;
 }
 .featured-card:hover .featured-media img { transform: scale(1.05); }
 .featured-media-fade {
