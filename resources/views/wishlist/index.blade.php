@@ -48,7 +48,7 @@
         </div>
     @else
         <div class="dh-catalog dh-catalog--grid mb-8" data-catalog-root data-layout="grid">
-            <div class="dh-stagger dh-catalog-grid">
+            <div class="dh-stagger dh-catalog-grid dh-select-group">
                 @foreach($games as $game)
                     <x-game-card :game="$game" />
                 @endforeach

@@ -34,9 +34,28 @@ window.DealHuntCatalog = {
     },
 };
 
+window.DealHuntImages = {
+    hydrate(root = document) {
+        root.querySelectorAll('.dh-img-shell img').forEach((img) => {
+            const ready = () => {
+                img.classList.add('is-ready');
+                img.parentElement?.classList.remove('is-loading');
+            };
+            if (img.complete && img.naturalWidth > 0) {
+                ready();
+            } else {
+                img.addEventListener('load', ready, { once: true });
+                img.addEventListener('error', ready, { once: true });
+            }
+        });
+    },
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     window.DealHuntCatalog.apply();
+    window.DealHuntImages.hydrate();
 });
 
 Alpine.start();
+
 

@@ -16,16 +16,19 @@
                         @foreach($topGames->take(10) as $index => $heroGame)
                         <div class="swiper-slide">
                             <a href="{{ route('games.show', $heroGame) }}" class="dh-hero group block">
-                                <img
-                                    src="{{ $heroGame->optimized_image }}"
-                                    alt="{{ $heroGame->title }}"
-                                    class="absolute inset-0 h-full w-full object-cover object-center transition duration-700 group-hover:scale-[1.03]"
-                                    width="920"
-                                    height="430"
-                                    loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
-                                    decoding="async"
-                                    onerror="this.onerror=null; this.src='{{ $heroGame->placeholderCoverUrl() }}';"
-                                />
+                                <div class="dh-img-shell is-loading absolute inset-0">
+                                    <img
+                                        src="{{ $heroGame->optimized_image }}"
+                                        alt="{{ $heroGame->title }}"
+                                        class="h-full w-full object-cover object-center transition duration-700 group-hover:scale-[1.03] group-hover:brightness-110"
+                                        width="920"
+                                        height="430"
+                                        loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
+                                        decoding="async"
+                                        onload="this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');"
+                                        onerror="this.onerror=null; this.src='{{ $heroGame->placeholderCoverUrl() }}'; this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');"
+                                    />
+                                </div>
                                 <div class="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/25 sm:bg-gradient-to-r sm:from-black/90 sm:via-black/55 sm:to-black/20"></div>
 
                                 <div class="relative z-[1] flex h-full min-h-[inherit] flex-col justify-end gap-3 p-4 sm:gap-4 sm:p-8 lg:p-10 lg:max-w-[58%]">
@@ -62,6 +65,7 @@
                                         </span>
                                     </div>
                                 </div>
+                                <div class="dh-slide-progress" aria-hidden="true"><i></i></div>
                             </a>
                         </div>
                         @endforeach
@@ -89,10 +93,10 @@
             />
             <div class="dh-free-rail">
                 @foreach($freeNowGames as $freeGame)
-                <a href="{{ route('games.show', $freeGame) }}" class="dh-cover-zoom group relative overflow-hidden rounded-2xl border border-sky-500/25 bg-stone-950">
-                    <div class="relative" style="aspect-ratio: 460 / 240;">
-                        <img src="{{ $freeGame->optimized_image }}" alt="{{ $freeGame->title }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy" width="460" height="240" onerror="this.onerror=null; this.src='{{ $freeGame->placeholderCoverUrl() }}';">
-                        <div class="absolute inset-0 dh-card-scrim"></div>
+                <a href="{{ route('games.show', $freeGame) }}" class="dh-cover-zoom dh-card-lift group relative overflow-hidden rounded-2xl border border-sky-500/25 bg-stone-950">
+                    <div class="dh-img-shell is-loading relative" style="aspect-ratio: 460 / 240;">
+                        <img src="{{ $freeGame->optimized_image }}" alt="{{ $freeGame->title }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy" width="460" height="240" onload="this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');" onerror="this.onerror=null; this.src='{{ $freeGame->placeholderCoverUrl() }}'; this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');">
+                        <div class="absolute inset-0 z-[1] dh-card-scrim"></div>
                         <span class="dh-badge-free-temp">Grátis agora</span>
                         <div class="absolute inset-x-0 bottom-0 z-[1] p-3">
                             <p class="line-clamp-2 text-sm font-bold text-white">{{ $freeGame->title }}</p>
@@ -119,7 +123,7 @@
                         @foreach($topGames as $index => $game)
                         <div class="swiper-slide featured-slide">
                             <a href="{{ route('games.show', $game) }}" class="featured-card group">
-                                <div class="featured-media">
+                                <div class="featured-media dh-img-shell is-loading">
                                     <img
                                         src="{{ $game->optimized_image }}"
                                         alt="{{ $game->title }}"
@@ -127,7 +131,8 @@
                                         height="215"
                                         loading="{{ $index < 4 ? 'eager' : 'lazy' }}"
                                         decoding="async"
-                                        onerror="this.onerror=null; this.src='{{ $game->placeholderCoverUrl() }}';"
+                                        onload="this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');"
+                                        onerror="this.onerror=null; this.src='{{ $game->placeholderCoverUrl() }}'; this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');"
                                     />
                                     <div class="featured-media-fade"></div>
                                     <span class="featured-badge-discount">-{{ $game->discount_percent }}%</span>
@@ -141,6 +146,7 @@
                                             @endif
                                         </div>
                                     </div>
+                                    <div class="dh-slide-progress" aria-hidden="true"><i></i></div>
                                 </div>
                             </a>
                         </div>
@@ -196,16 +202,60 @@
             io.observe(root);
         }
 
+        function bindSlideProgress(swiper, delayMs) {
+            if (reduce || !delayMs) return;
+
+            const fillOf = (slide) => slide?.querySelector?.('.dh-slide-progress > i');
+
+            const resetAll = () => {
+                swiper.slides.forEach((slide) => {
+                    const fill = fillOf(slide);
+                    if (!fill) return;
+                    fill.style.transition = 'none';
+                    fill.style.width = '0%';
+                });
+            };
+
+            const startActive = () => {
+                resetAll();
+                const active = swiper.slides[swiper.activeIndex];
+                const fill = fillOf(active);
+                if (!fill) return;
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        fill.style.transition = `width ${delayMs}ms linear`;
+                        fill.style.width = '100%';
+                    });
+                });
+            };
+
+            const freezeActive = () => {
+                const fill = fillOf(swiper.slides[swiper.activeIndex]);
+                if (!fill) return;
+                const width = getComputedStyle(fill).width;
+                fill.style.transition = 'none';
+                fill.style.width = width;
+            };
+
+            swiper.on('slideChangeTransitionStart', startActive);
+            swiper.on('autoplayStart', startActive);
+            swiper.on('autoplayResume', startActive);
+            swiper.on('autoplayPause', freezeActive);
+            swiper.on('autoplayStop', resetAll);
+            startActive();
+        }
+
         const heroEl = document.querySelector('.heroSwiper');
         if (heroEl) {
             const heroCount = heroEl.querySelectorAll('.swiper-slide').length;
+            const heroDelay = 5200;
             const hero = new Swiper('.heroSwiper', {
                 slidesPerView: 1,
                 loop: heroCount > 1,
                 speed: reduce ? 0 : 650,
                 allowTouchMove: true,
                 autoplay: heroCount > 1 ? {
-                    delay: 5200,
+                    delay: heroDelay,
                     disableOnInteraction: false,
                     pauseOnMouseEnter: true,
                 } : false,
@@ -218,12 +268,16 @@
                     prevEl: '.hero-prev',
                 },
             });
-            if (!reduce) bootAutoplay(hero);
+            if (!reduce) {
+                bootAutoplay(hero);
+                if (heroCount > 1) bindSlideProgress(hero, heroDelay);
+            }
         }
 
         const featuredEl = document.querySelector('.featuredSwiper');
         if (featuredEl) {
             const slideCount = featuredEl.querySelectorAll('.swiper-slide').length;
+            const featuredDelay = 3800;
             const featured = new Swiper('.featuredSwiper', {
                 slidesPerView: 1.15,
                 centeredSlides: true,
@@ -236,7 +290,7 @@
                 observer: true,
                 observeParents: true,
                 autoplay: slideCount > 1 ? {
-                    delay: 3800,
+                    delay: featuredDelay,
                     disableOnInteraction: false,
                     pauseOnMouseEnter: true,
                 } : false,
@@ -254,16 +308,25 @@
                     1200: { slidesPerView: 3.15, spaceBetween: 22 },
                 },
             });
-            if (!reduce) bootAutoplay(featured);
-            // Garante avanço mesmo se o Swiper pausar após interação
-            setTimeout(() => featured.autoplay?.start(), 800);
+            if (!reduce) {
+                bootAutoplay(featured);
+                if (slideCount > 1) bindSlideProgress(featured, featuredDelay);
+                setTimeout(() => featured.autoplay?.start(), 800);
+            }
         }
     });
 </script>
 
 <style>
-.dh-hero { min-height: clamp(240px, 58vw, 380px); }
+.dh-hero {
+    min-height: clamp(240px, 58vw, 380px);
+    cursor: pointer;
+    transition: box-shadow 0.35s ease;
+}
 @media (min-width: 640px) { .dh-hero { min-height: clamp(260px, 36vw, 400px); } }
+.dh-hero:hover {
+    box-shadow: 0 0 0 2px #66c0f4, 0 24px 56px rgba(0,0,0,0.45);
+}
 
 .hero-swiper-wrap { position: relative; }
 .hero-pagination {
@@ -309,14 +372,21 @@
     border: 1px solid var(--dh-border);
     background: #120c0e;
     box-shadow: 0 12px 30px rgba(42, 20, 24, 0.14);
-    transition: box-shadow 0.5s ease, border-color 0.5s ease;
+    transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s var(--dh-ease, cubic-bezier(0.16,1,0.3,1)), filter 0.35s ease, opacity 0.35s ease;
     text-decoration: none;
+    cursor: pointer;
 }
 .dark .featured-card { box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
 .swiper-slide-active .featured-card,
 .swiper-slide-duplicate-active .featured-card {
-    border-color: rgba(201, 24, 69, 0.4);
-    box-shadow: 0 22px 48px rgba(0,0,0,0.45), 0 0 0 1px rgba(201, 24, 69, 0.22);
+    border-color: rgba(102, 192, 244, 0.45);
+    box-shadow: 0 22px 48px rgba(0,0,0,0.45), 0 0 0 1px rgba(102, 192, 244, 0.28);
+}
+.featured-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    border-color: transparent;
+    box-shadow: 0 0 0 2px #66c0f4, 0 22px 48px rgba(0,0,0,0.5);
+    z-index: 5;
 }
 .featured-media {
     position: relative; width: 100%; aspect-ratio: 460 / 260;

@@ -19,7 +19,7 @@
     </div>
 @endif
 
-<div class="dh-stagger dh-catalog-grid">
+<div class="dh-stagger dh-catalog-grid dh-select-group">
     @forelse($games as $game)
         <x-game-card :game="$game" />
     @empty

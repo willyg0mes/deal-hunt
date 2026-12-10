@@ -44,7 +44,7 @@
                 <a href="{{ route('games.index') }}" class="dh-btn-primary mt-5 inline-flex">Explorar jogos</a>
             </div>
         @else
-            <div class="dh-stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3">
+            <div class="dh-stagger dh-select-group grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3">
                 @foreach($wishlistGames as $game)
                     <x-game-card :game="$game" />
                 @endforeach

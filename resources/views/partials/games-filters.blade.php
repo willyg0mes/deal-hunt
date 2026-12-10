@@ -34,6 +34,12 @@
         openAdvanced: {{ request()->hasAny(['min_price', 'max_price', 'min_discount']) ? 'true' : 'false' }},
         updateFilters() {
             this.loading = true;
+            const el = document.getElementById('games-list');
+            const skeleton = document.getElementById('catalog-skeleton-template');
+            if (el && skeleton) {
+                el.innerHTML = skeleton.innerHTML;
+                window.DealHuntCatalog?.apply();
+            }
             const params = new URLSearchParams();
             if (this.search) params.set('search', this.search);
             if (this.store) params.set('store', this.store);
@@ -51,9 +57,10 @@
             })
             .then(r => r.text())
             .then(html => {
-                const el = document.getElementById('games-list');
-                if (el) el.innerHTML = html;
+                const list = document.getElementById('games-list');
+                if (list) list.innerHTML = html;
                 window.DealHuntCatalog?.apply();
+                window.DealHuntImages?.hydrate(list || document);
                 this.loading = false;
             })
             .catch(() => { this.loading = false; });
@@ -159,14 +166,12 @@
             @endif
         </div>
 
-        <div x-show="loading" class="mt-4 flex items-center justify-center gap-2 text-sm" style="color: var(--dh-text-muted)">
-            <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            <span>Buscando…</span>
-        </div>
+        <p x-show="loading" x-cloak class="mt-3 text-center text-xs" style="color: var(--dh-text-muted)">Atualizando resultados…</p>
     </div>
+
+    <template id="catalog-skeleton-template">
+        @include('partials.catalog-skeleton', ['count' => 8])
+    </template>
 </div>
 @else
 <form method="GET" action="{{ $action }}" class="dh-panel mb-6 p-4 sm:p-5">

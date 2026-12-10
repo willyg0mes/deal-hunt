@@ -307,25 +307,128 @@
         transition:
             transform var(--dh-duration) var(--dh-ease),
             border-color var(--dh-duration) var(--dh-ease),
-            box-shadow var(--dh-duration) var(--dh-ease);
+            box-shadow var(--dh-duration) var(--dh-ease),
+            filter var(--dh-duration) var(--dh-ease),
+            opacity var(--dh-duration) var(--dh-ease);
     }
 
     .dh-card-lift:hover {
-        transform: translateY(-3px);
-        border-color: var(--dh-border-strong);
-        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.16);
+        transform: translateY(-4px) scale(1.015);
+        border-color: transparent;
+        box-shadow:
+            0 0 0 2px #66c0f4,
+            0 18px 40px rgba(0, 0, 0, 0.28);
+        z-index: 4;
     }
 
     .dark .dh-card-lift:hover {
-        box-shadow: 0 22px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(225, 29, 72, 0.12);
+        box-shadow:
+            0 0 0 2px #66c0f4,
+            0 22px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Steam-like: destaque no hover, irmãos esmaecem */
+    .dh-select-group:hover > .dh-game-card,
+    .dh-select-group:hover > .dh-select-item,
+    .dh-free-rail:hover > a,
+    .featuredSwiper:hover .featured-slide:not(:hover) .featured-card {
+        opacity: 0.55;
+        filter: saturate(0.7) brightness(0.88);
+    }
+
+    .dh-select-group:hover > .dh-game-card:hover,
+    .dh-select-group:hover > .dh-select-item:hover,
+    .dh-free-rail:hover > a:hover,
+    .featuredSwiper:hover .featured-slide:hover .featured-card {
+        opacity: 1;
+        filter: none;
     }
 
     .dh-cover-zoom img {
-        transition: transform var(--dh-duration-slow) var(--dh-ease);
+        transition: transform var(--dh-duration-slow) var(--dh-ease), filter var(--dh-duration) var(--dh-ease);
     }
 
-    .dh-cover-zoom:hover img {
-        transform: scale(1.05);
+    .dh-cover-zoom:hover img,
+    .dh-game-card:hover .dh-cover-zoom img {
+        transform: scale(1.06);
+        filter: brightness(1.08);
+    }
+
+    .dh-skeleton {
+        display: block;
+        background: linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--dh-text-muted) 14%, transparent) 0%,
+            color-mix(in srgb, var(--dh-text-muted) 28%, transparent) 45%,
+            color-mix(in srgb, var(--dh-text-muted) 14%, transparent) 100%
+        );
+        background-size: 200% 100%;
+        animation: dh-shimmer 1.35s ease-in-out infinite;
+    }
+
+    .dh-skeleton-card {
+        background: var(--dh-card);
+    }
+
+    .dh-skeleton-hero {
+        background:
+            radial-gradient(800px 320px at 20% 80%, rgba(225, 29, 72, 0.08), transparent 60%),
+            color-mix(in srgb, var(--dh-bg-panel) 90%, #120c0e);
+    }
+
+    .dh-slide-progress {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 6;
+        height: 3px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.18);
+        pointer-events: none;
+    }
+
+    .dh-slide-progress > i {
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #66c0f4 0%, #e11d48 100%);
+        transform-origin: left center;
+    }
+
+    .dh-img-shell {
+        position: relative;
+        background: #1a1214;
+    }
+
+    .dh-img-shell.is-loading::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.04) 0%,
+            rgba(255, 255, 255, 0.12) 45%,
+            rgba(255, 255, 255, 0.04) 100%
+        );
+        background-size: 200% 100%;
+        animation: dh-shimmer 1.35s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .dh-img-shell > img {
+        opacity: 0;
+        transition: opacity 0.35s var(--dh-ease);
+    }
+
+    .dh-img-shell > img.is-ready {
+        opacity: 1;
+    }
+
+    .featured-media.dh-img-shell > img {
+        position: absolute;
+        inset: 0;
     }
 
     .dh-pulse-dot {
@@ -498,16 +601,31 @@
     100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
 }
 
+@keyframes dh-shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .dh-stagger > .dh-reveal,
     .dh-pulse-dot,
     .dh-card-lift,
     .dh-cover-zoom img,
-    .dh-btn-primary {
+    .dh-btn-primary,
+    .dh-skeleton,
+    .dh-img-shell.is-loading::before,
+    .dh-slide-progress > i {
         animation: none !important;
         transition: none !important;
         transform: none !important;
         filter: none !important;
+    }
+
+    .dh-select-group:hover > .dh-game-card,
+    .dh-free-rail:hover > a,
+    .featuredSwiper:hover .featured-slide:not(:hover) .featured-card {
+        opacity: 1;
+        filter: none;
     }
 }
 
@@ -520,7 +638,7 @@
 
     .dh-card-lift:hover {
         transform: none;
-        box-shadow: none;
+        box-shadow: 0 0 0 2px #66c0f4;
     }
 
     .dh-cover-zoom:hover img {

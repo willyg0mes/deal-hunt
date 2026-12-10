@@ -7,7 +7,7 @@
 @endphp
 
 <article {{ $attributes->merge(['class' => 'dh-game-card group']) }}>
-    <a href="{{ route('games.show', $game) }}" class="dh-cover-zoom relative block w-full overflow-hidden bg-stone-900 aspect-[460/300] sm:aspect-[460/280]">
+    <a href="{{ route('games.show', $game) }}" class="dh-cover-zoom dh-img-shell is-loading relative block w-full overflow-hidden bg-stone-900 aspect-[460/300] sm:aspect-[460/280]">
         <img
             src="{{ $game->optimized_image }}"
             alt="{{ $game->title }}"
@@ -16,15 +16,16 @@
             decoding="async"
             width="460"
             height="280"
-            onerror="this.onerror=null; this.src='{{ $game->placeholderCoverUrl() }}';"
+            onload="this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');"
+            onerror="this.onerror=null; this.src='{{ $game->placeholderCoverUrl() }}'; this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');"
         />
 
-        <div class="pointer-events-none absolute inset-0 dh-card-scrim"></div>
+        <div class="pointer-events-none absolute inset-0 z-[1] dh-card-scrim"></div>
 
         <x-deal-badge :game="$game" />
-        <x-store-chip :game="$game" class="absolute top-2.5 right-2.5" />
+        <x-store-chip :game="$game" class="absolute top-2.5 right-2.5 z-[2]" />
 
-        <div class="absolute inset-x-0 bottom-0 z-[1] space-y-1.5 p-3 sm:p-3.5">
+        <div class="absolute inset-x-0 bottom-0 z-[2] space-y-1.5 p-3 sm:p-3.5">
             <h3 class="line-clamp-2 text-sm font-extrabold leading-snug text-white drop-shadow sm:text-[0.95rem]">
                 {{ $game->title }}
             </h3>
@@ -65,14 +66,14 @@
                     @endif
                 </div>
 
-                <span class="shrink-0 rounded-lg bg-white/15 px-2.5 py-1.5 text-[11px] font-bold text-white backdrop-blur-sm ring-1 ring-white/20 transition group-hover:bg-rose-500/90 group-hover:ring-rose-400/40">
+                <span class="shrink-0 rounded-lg bg-white/15 px-2.5 py-1.5 text-[11px] font-bold text-white backdrop-blur-sm ring-1 ring-white/20 transition group-hover:bg-sky-400/90 group-hover:text-stone-950 group-hover:ring-sky-200/50">
                     {{ $game->isCurrentlyFree() ? 'Pegar' : 'Ver' }}
                 </span>
             </div>
         </div>
     </a>
 
-    <div class="dh-card-wish absolute right-2.5 top-12 z-[2] sm:top-14">
+    <div class="dh-card-wish absolute right-2.5 top-12 z-[3] sm:top-14">
         @auth
             <form method="POST" action="{{ route('wishlist.toggle', $game) }}" class="wishlist-form" data-game-id="{{ $game->id }}" @click.stop>
                 @csrf

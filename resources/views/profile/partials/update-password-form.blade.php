@@ -17,7 +17,7 @@
         </div>
 
         <div>
-            <label for="update_password_password" class="mb-1 block text-sm font-medium text-stone-300">Nova senha</label>
+            <label for="update_password_password" class="mb-1 block text-sm font-medium" style="color: var(--dh-text)">Nova senha</label>
             <input id="update_password_password" name="password" type="password" class="dh-input" autocomplete="new-password" />
             @error('password', 'updatePassword')
                 <p class="mt-1 text-sm text-rose-400">{{ $message }}</p>
@@ -25,7 +25,7 @@
         </div>
 
         <div>
-            <label for="update_password_password_confirmation" class="mb-1 block text-sm font-medium text-stone-300">Confirmar senha</label>
+            <label for="update_password_password_confirmation" class="mb-1 block text-sm font-medium" style="color: var(--dh-text)">Confirmar senha</label>
             <input id="update_password_password_confirmation" name="password_confirmation" type="password" class="dh-input" autocomplete="new-password" />
             @error('password_confirmation', 'updatePassword')
                 <p class="mt-1 text-sm text-rose-400">{{ $message }}</p>
