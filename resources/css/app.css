@@ -383,15 +383,27 @@
         right: 0;
         bottom: 0;
         z-index: 25;
-        height: 4px;
+        height: 3px;
         overflow: hidden;
-        background: rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.18);
         pointer-events: none;
         border-radius: 0 0 1rem 1rem;
     }
 
     .dh-slide-progress--hero {
         border-radius: 0 0 1.5rem 1.5rem;
+        height: 4px;
+    }
+
+    .dh-slide-progress--featured {
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        border-radius: 0 0 0.85rem 0.85rem;
+    }
+
+    .swiper-slide-active .dh-slide-progress--featured,
+    .swiper-slide-duplicate-active .dh-slide-progress--featured {
+        opacity: 1;
     }
 
     .dh-slide-progress > span {
@@ -402,14 +414,6 @@
         transform-origin: left center;
         background: linear-gradient(90deg, #66c0f4 0%, #e11d48 100%);
         will-change: transform;
-    }
-
-    .dh-slide-progress > span.is-running {
-        animation: dh-progress-fill var(--dh-progress-ms, 5s) linear forwards;
-    }
-
-    .dh-slide-progress > span.is-paused {
-        animation-play-state: paused;
     }
 
     .dh-img-shell {
@@ -622,11 +626,6 @@
     100% { background-position: -100% 0; }
 }
 
-@keyframes dh-progress-fill {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .dh-stagger > .dh-reveal,
     .dh-pulse-dot,
@@ -634,15 +633,14 @@
     .dh-cover-zoom img,
     .dh-btn-primary,
     .dh-skeleton,
-    .dh-img-shell.is-loading::before,
-    .dh-slide-progress > span {
+    .dh-img-shell.is-loading::before {
         animation: none !important;
         transition: none !important;
         filter: none !important;
     }
 
-    .dh-slide-progress > span {
-        transform: scaleX(0) !important;
+    .dh-slide-progress {
+        display: none !important;
     }
 
     .dh-select-group:hover > .dh-game-card,

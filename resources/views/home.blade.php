@@ -153,13 +153,12 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="dh-slide-progress dh-slide-progress--featured" aria-hidden="true"><span></span></div>
                             </a>
                         </div>
                         @endforeach
                     </div>
                 </div>
-
-                <div class="dh-slide-progress" data-progress="featured" aria-hidden="true"><span></span></div>
 
                 <button type="button" class="featured-nav featured-prev" aria-label="Anterior">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
@@ -209,49 +208,26 @@
             io.observe(root);
         }
 
-        function bindSlideProgress(swiper, delayMs, barRoot) {
-            const fill = barRoot?.querySelector?.('span');
-            if (!fill || !delayMs) return;
+        function bindSlideProgress(swiper, resolveBar) {
+            if (reduce || typeof resolveBar !== 'function') return;
 
-            fill.style.setProperty('--dh-progress-ms', `${delayMs}ms`);
+            const scope = swiper.el?.closest?.('.hero-stage, .featured-swiper-wrap') || swiper.el;
 
-            const restart = () => {
-                fill.classList.remove('is-running', 'is-paused');
-                // force reflow so animation restarts
-                void fill.offsetWidth;
-                if (!reduce) {
-                    fill.classList.add('is-running');
-                }
+            const setProgress = (ratio) => {
+                const activeBar = resolveBar(swiper);
+                const clamped = Math.min(1, Math.max(0, ratio));
+                scope?.querySelectorAll?.('.dh-slide-progress > span')?.forEach((fill) => {
+                    const isActive = activeBar && fill.parentElement === activeBar;
+                    fill.style.transform = `scaleX(${isActive ? clamped : 0})`;
+                });
             };
 
-            const pause = () => {
-                if (fill.classList.contains('is-running')) {
-                    fill.classList.add('is-paused');
-                }
-            };
-
-            const resume = () => {
-                fill.classList.remove('is-paused');
-                if (!fill.classList.contains('is-running')) {
-                    restart();
-                }
-            };
-
-            const stop = () => {
-                fill.classList.remove('is-running', 'is-paused');
-            };
-
-            swiper.on('slideChangeTransitionStart', restart);
-            swiper.on('autoplayStart', restart);
-            swiper.on('autoplayResume', resume);
-            swiper.on('autoplayPause', pause);
-            swiper.on('autoplayStop', stop);
-            swiper.el?.addEventListener('pointerenter', pause);
-            swiper.el?.addEventListener('pointerleave', () => {
-                if (swiper.autoplay?.running) resume();
+            swiper.on('autoplayTimeLeft', (_s, _time, percentage) => {
+                // percentage: 1 → 0 enquanto o delay do autoplay corre
+                setProgress(1 - percentage);
             });
-
-            restart();
+            swiper.on('slideChangeTransitionStart', () => setProgress(0));
+            swiper.on('autoplayStop', () => setProgress(0));
         }
 
         const heroEl = document.querySelector('.heroSwiper');
@@ -278,10 +254,9 @@
                     prevEl: '.hero-prev',
                 },
             });
-            const heroBar = document.querySelector('[data-progress="hero"]');
             if (heroCount > 1) {
                 bootAutoplay(hero);
-                bindSlideProgress(hero, heroDelay, heroBar);
+                bindSlideProgress(hero, () => document.querySelector('[data-progress="hero"]'));
             }
         }
 
@@ -319,10 +294,12 @@
                     1200: { slidesPerView: 3.15, spaceBetween: 22 },
                 },
             });
-            const featuredBar = document.querySelector('[data-progress="featured"]');
             if (slideCount > 1) {
                 bootAutoplay(featured);
-                bindSlideProgress(featured, featuredDelay, featuredBar);
+                bindSlideProgress(featured, (swiper) => {
+                    const active = swiper.slides?.[swiper.activeIndex];
+                    return active?.querySelector?.('.dh-slide-progress') || null;
+                });
                 setTimeout(() => featured.autoplay?.start(), 400);
             }
         }
@@ -350,18 +327,6 @@
 .hero-swiper-wrap { position: relative; }
 .hero-stage .heroSwiper { overflow: hidden; }
 
-.featured-swiper-wrap .dh-slide-progress {
-    left: 0.75rem;
-    right: 0.75rem;
-    bottom: 2.85rem;
-    border-radius: 999px;
-}
-@media (min-width: 640px) {
-    .featured-swiper-wrap .dh-slide-progress {
-        left: 2.5rem;
-        right: 2.5rem;
-    }
-}
 .hero-pagination {
     display: flex; justify-content: center; gap: 0.35rem; margin-top: 0.75rem;
 }
@@ -390,18 +355,19 @@
     height: auto;
     transition: transform 0.7s var(--dh-ease, cubic-bezier(0.16,1,0.3,1)),
                 opacity 0.7s var(--dh-ease, cubic-bezier(0.16,1,0.3,1));
-    opacity: 0.55;
-    transform: scale(0.9);
+    opacity: 0.42;
+    transform: scale(0.88);
+    filter: saturate(0.7) brightness(0.85);
 }
 .swiper-slide-prev, .swiper-slide-next,
 .swiper-slide-duplicate-prev, .swiper-slide-duplicate-next {
-    opacity: 0.78; transform: scale(0.95);
+    opacity: 0.62; transform: scale(0.93); filter: saturate(0.82) brightness(0.9);
 }
 .swiper-slide-active, .swiper-slide-duplicate-active {
-    opacity: 1; transform: scale(1.05); z-index: 3;
+    opacity: 1; transform: scale(1.06); z-index: 3; filter: none;
 }
 .featured-card {
-    display: block; overflow: hidden; border-radius: 1rem;
+    display: block; position: relative; overflow: hidden; border-radius: 1rem;
     border: 1px solid var(--dh-border);
     background: #120c0e;
     box-shadow: 0 12px 30px rgba(42, 20, 24, 0.14);
@@ -412,8 +378,8 @@
 .dark .featured-card { box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
 .swiper-slide-active .featured-card,
 .swiper-slide-duplicate-active .featured-card {
-    border-color: rgba(102, 192, 244, 0.45);
-    box-shadow: 0 22px 48px rgba(0,0,0,0.45), 0 0 0 1px rgba(102, 192, 244, 0.28);
+    border-color: rgba(102, 192, 244, 0.55);
+    box-shadow: 0 24px 52px rgba(0,0,0,0.5), 0 0 0 2px rgba(102, 192, 244, 0.35);
 }
 .featured-card:hover {
     transform: translateY(-4px) scale(1.02);
