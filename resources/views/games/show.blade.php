@@ -193,7 +193,7 @@ function isEnglishText($text) {
                 <div class="flex justify-center xl:justify-start xl:w-[min(100%,28rem)] shrink-0">
                     <div class="relative w-full max-w-md xl:max-w-none game-cover overflow-hidden rounded-xl shadow-lg border border-gray-600/50 bg-gray-950">
                         <img src="{{ $game->optimized_image }}" alt="{{ $game->title }}"
-                             class="absolute inset-0 w-full h-full object-cover object-center"
+                             class="absolute inset-0 w-full h-full {{ $game->coverObjectFitClass() }}"
                              width="460" height="215"
                              onerror="this.onerror=null; this.src='{{ $game->placeholderCoverUrl() }}';" />
                         @if($game->discount_percent > 0)

@@ -18,7 +18,7 @@
         <div class="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-700 rounded-2xl shadow-lg p-8 mb-8 w-full">
             <div class="flex flex-col lg:flex-row items-center gap-8">
                 <div class="relative flex-shrink-0 w-full max-w-md game-cover overflow-hidden rounded-xl shadow-lg bg-gray-950">
-                    <img src="{{ $game->optimized_image }}" alt="{{ $game->title }}" class="absolute inset-0 w-full h-full object-cover object-center" />
+                    <img src="{{ $game->optimized_image }}" alt="{{ $game->title }}" class="absolute inset-0 w-full h-full {{ $game->coverObjectFitClass() }}" />
                     @if($game->discount_percent > 0)
                     <div class="absolute top-2 right-2 bg-red-600 text-white text-sm font-bold px-3 py-1 rounded-lg shadow-lg">
                         -{{ $game->discount_percent }}%

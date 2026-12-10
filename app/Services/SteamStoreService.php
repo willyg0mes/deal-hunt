@@ -527,4 +527,74 @@ class SteamStoreService
 
         return null;
     }
+
+    /**
+     * Header 460×215: CDN clássico quando existe; senão header_image da API (CDN com hash).
+     */
+    public function resolveHeaderImageUrl(int $appId): string
+    {
+        return Cache::remember("steam:header_image:v2:{$appId}", now()->addDays(14), function () use ($appId) {
+            $classic = Game::steamHeaderUrl($appId);
+
+            if ($this->remoteAssetExists($classic)) {
+                return $classic;
+            }
+
+            $details = $this->getAppDetails($appId, 'english');
+            $header = is_array($details) ? ($details['background_image'] ?? null) : null;
+
+            if (is_string($header) && $header !== '' && filter_var($header, FILTER_VALIDATE_URL)) {
+                return $header;
+            }
+
+            return $classic;
+        });
+    }
+
+    /**
+     * library_hero (~1920×620) quando o CDN clássico responde; senão cai no header resolvido.
+     */
+    public function resolveLibraryHeroUrl(int $appId): string
+    {
+        return Cache::remember("steam:library_hero:v1:{$appId}", now()->addDays(14), function () use ($appId) {
+            $classic = Game::steamLibraryHeroUrl($appId);
+
+            if ($this->remoteAssetExists($classic)) {
+                return $classic;
+            }
+
+            return $this->resolveHeaderImageUrl($appId);
+        });
+    }
+
+    /**
+     * Verifica se um asset remoto existe (HEAD, com fallback Range GET).
+     */
+    public function remoteAssetExists(string $url): bool
+    {
+        try {
+            $response = Http::timeout(3)
+                ->withHeaders(['User-Agent' => CheapShark::userAgent()])
+                ->head($url);
+
+            if ($response->successful()) {
+                return true;
+            }
+
+            if (in_array($response->status(), [403, 405], true)) {
+                $get = Http::timeout(3)
+                    ->withHeaders([
+                        'User-Agent' => CheapShark::userAgent(),
+                        'Range' => 'bytes=0-0',
+                    ])
+                    ->get($url);
+
+                return $get->successful() || $get->status() === 206;
+            }
+
+            return false;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
 }

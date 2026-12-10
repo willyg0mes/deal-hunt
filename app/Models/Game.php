@@ -220,6 +220,47 @@ class Game extends Model
     }
 
     /**
+     * Key art vertical (Epic SPT etc.): object-contain em vez de cover cropado.
+     */
+    public function prefersContainFit(): bool
+    {
+        $url = strtolower(trim((string) ($this->attributes['image'] ?? '')));
+        if ($url === '') {
+            return false;
+        }
+
+        $isEpic = str_contains($url, 'epicgames.com')
+            || str_contains($url, 'spt-assets')
+            || str_contains($url, 'cdn2.unrealengine.com');
+
+        if (! $isEpic) {
+            return false;
+        }
+
+        foreach (['wide', 'landscape', 'horizontal', 'offerimagewide', 'product_landscape', 'dieselstorefrontwide'] as $needle) {
+            if (str_contains($url, $needle)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public function coverObjectFitClass(): string
+    {
+        return $this->prefersContainFit()
+            ? 'object-contain object-center'
+            : 'object-cover object-center';
+    }
+
+    public function heroObjectFitClass(): string
+    {
+        return $this->prefersContainFit()
+            ? 'object-contain object-center'
+            : 'object-cover object-[center_20%]';
+    }
+
+    /**
      * Capa otimizada no formato Steam header (460×215).
      * Promove capsules ruins e alinha crops RAWG ao card.
      */
@@ -253,6 +294,11 @@ class Game extends Model
     {
         $appId = $this->resolveSteamAppId();
         if ($appId) {
+            $cached = \Illuminate\Support\Facades\Cache::get("steam:library_hero:v1:{$appId}");
+            if (is_string($cached) && $cached !== '') {
+                return $cached;
+            }
+
             return self::steamLibraryHeroUrl($appId);
         }
 
@@ -282,6 +328,12 @@ class Game extends Model
             return null;
         }
 
+        $cached = \Illuminate\Support\Facades\Cache::get("steam:library_hero:v1:{$appId}");
+        if (is_string($cached) && $cached !== '' && ! str_contains($cached, 'library_hero')) {
+            // Sem library_hero real — não inventar srcset 2x do path clássico quebrado
+            return null;
+        }
+
         return self::steamLibraryHeroUrl($appId).' 1x, '.self::steamLibraryHeroUrl($appId, true).' 2x';
     }
 
@@ -296,16 +348,33 @@ class Game extends Model
     }
 
     /**
-     * Converte URLs Steam (capsule/tiny) no header padrão da loja.
+     * Converte URLs Steam (capsule/tiny) no header da loja.
+     * Mantém assets modernos (CDN com hash); usa cache de resolução quando o clássico 404.
      */
     protected function promoteSteamCoverUrl(string $url): ?string
     {
         $appId = $this->extractSteamAppIdFromUrl($url);
-        if ($appId) {
-            return self::steamHeaderUrl($appId);
+        if (! $appId) {
+            return null;
         }
 
-        return null;
+        // Asset moderno (path com hash) — não reescrever para o CDN clássico (404 em apps novos)
+        if (preg_match('#/store_item_assets/steam/apps/'.$appId.'/([a-f0-9]{16,})/#i', $url, $matches)) {
+            $hash = $matches[1];
+            if (preg_match('#/(capsule[^/]*|maincapsule|library_600x900|logo)\.(jpg|png|webp)(\?.*)?$#i', $url)) {
+                return 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'
+                    .$appId.'/'.$hash.'/header.jpg';
+            }
+
+            return $url;
+        }
+
+        $cached = \Illuminate\Support\Facades\Cache::get("steam:header_image:v2:{$appId}");
+        if (is_string($cached) && $cached !== '') {
+            return $cached;
+        }
+
+        return self::steamHeaderUrl($appId);
     }
 
     public function resolveSteamAppId(): ?int

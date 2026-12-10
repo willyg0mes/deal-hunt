@@ -23,7 +23,7 @@
                                             @if($heroGame->hero_image_srcset) srcset="{{ $heroGame->hero_image_srcset }}" @endif
                                             sizes="(max-width: 1600px) 100vw, 1600px"
                                             alt="{{ $heroGame->title }}"
-                                            class="h-full w-full object-cover object-[center_20%] transition duration-700 group-hover:scale-[1.015] group-hover:brightness-105"
+                                            class="h-full w-full {{ $heroGame->heroObjectFitClass() }} transition duration-700 group-hover:scale-[1.015] group-hover:brightness-105"
                                             width="1920"
                                             height="620"
                                             loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
@@ -100,7 +100,7 @@
                 @foreach($freeNowGames as $freeGame)
                 <a href="{{ route('games.show', $freeGame) }}" class="dh-cover-zoom dh-card-lift group relative overflow-hidden rounded-2xl border border-sky-500/25 bg-stone-950">
                     <div class="dh-img-shell is-loading relative" style="aspect-ratio: 460 / 240;">
-                        <img src="{{ $freeGame->optimized_image }}" alt="{{ $freeGame->title }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy" width="460" height="240" onload="this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');" onerror="this.onerror=null; this.src='{{ $freeGame->placeholderCoverUrl() }}'; this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');">
+                        <img src="{{ $freeGame->optimized_image }}" alt="{{ $freeGame->title }}" class="absolute inset-0 h-full w-full {{ $freeGame->coverObjectFitClass() }}" loading="lazy" width="460" height="240" onload="this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');" onerror="this.onerror=null; this.src='{{ $freeGame->placeholderCoverUrl() }}'; this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');">
                         <div class="absolute inset-0 z-[1] dh-card-scrim"></div>
                         <span class="dh-badge-free-temp">Grátis agora</span>
                         <div class="absolute inset-x-0 bottom-0 z-[1] p-3">
@@ -132,6 +132,7 @@
                                     <img
                                         src="{{ $game->optimized_image }}"
                                         alt="{{ $game->title }}"
+                                        class="{{ $game->prefersContainFit() ? 'dh-fit-contain' : '' }}"
                                         width="460"
                                         height="215"
                                         loading="{{ $index < 4 ? 'eager' : 'lazy' }}"
@@ -428,6 +429,9 @@
     display: block; width: 100%; height: 100%;
     object-fit: cover; object-position: center;
     transition: transform 0.8s var(--dh-ease, cubic-bezier(0.16,1,0.3,1));
+}
+.featured-media img.dh-fit-contain {
+    object-fit: contain;
 }
 .featured-card:hover .featured-media img { transform: scale(1.05); }
 .featured-media-fade {

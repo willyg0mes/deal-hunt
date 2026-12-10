@@ -11,7 +11,7 @@
         <img
             src="{{ $game->optimized_image }}"
             alt="{{ $game->title }}"
-            class="absolute inset-0 h-full w-full object-cover object-center"
+            class="absolute inset-0 h-full w-full {{ $game->coverObjectFitClass() }}"
             loading="lazy"
             decoding="async"
             width="460"
