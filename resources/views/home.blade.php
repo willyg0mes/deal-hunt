@@ -17,7 +17,7 @@
                 link-label="Ver grátis"
                 :live="true"
             />
-            <div class="dh-stagger grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+            <div class="dh-stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 @foreach($freeNowGames as $freeGame)
                 <a href="{{ route('games.show', $freeGame) }}" class="dh-reveal dh-card-lift dh-cover-zoom group overflow-hidden rounded-2xl border border-sky-500/25 bg-stone-950/80">
                     <div class="relative game-cover bg-black">

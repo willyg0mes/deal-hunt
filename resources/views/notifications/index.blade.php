@@ -1,89 +1,92 @@
 @extends('layouts.app')
 
+@section('title', 'Notificações | '.config('app.name', 'DealHunt'))
+@section('meta_robots', 'noindex,nofollow')
+
 @section('content')
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 sm:mb-6">
+<div class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">Minhas Notificações</h1>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                {{ $unreadCount }} não lida(s) · {{ $totalCount }} no total
+            <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Notificações</h1>
+            <p class="mt-1 text-sm text-stone-400">
+                <span class="font-semibold text-rose-300">{{ $unreadCount }}</span> não lida(s)
+                · {{ $totalCount }} no total
             </p>
         </div>
 
         @if($totalCount > 0)
-        <div class="flex flex-wrap gap-2">
-            @if($unreadCount > 0)
-            <form method="POST" action="{{ route('notifications.markAll') }}">
-                @csrf
-                <button type="submit" class="text-xs sm:text-sm text-white bg-green-600 hover:bg-green-700 px-3 py-2 rounded-lg transition-colors">
-                    Marcar todas como lidas
-                </button>
-            </form>
-            @endif
+            <div class="flex flex-wrap gap-2">
+                @if($unreadCount > 0)
+                    <form method="POST" action="{{ route('notifications.markAll') }}">
+                        @csrf
+                        <button type="submit" class="dh-btn-ghost !py-2 !text-xs sm:!text-sm">
+                            Marcar todas como lidas
+                        </button>
+                    </form>
+                @endif
 
-            <form method="POST" action="{{ route('notifications.destroyRead') }}" onsubmit="return confirm('Remover todas as notificações já lidas?')">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="text-xs sm:text-sm text-white bg-amber-600 hover:bg-amber-700 px-3 py-2 rounded-lg transition-colors">
-                    Limpar lidas
-                </button>
-            </form>
+                <form method="POST" action="{{ route('notifications.destroyRead') }}" onsubmit="return confirm('Remover todas as notificações já lidas?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="dh-btn-ghost !py-2 !text-xs sm:!text-sm">
+                        Limpar lidas
+                    </button>
+                </form>
 
-            <form method="POST" action="{{ route('notifications.destroyAll') }}" onsubmit="return confirm('Apagar TODAS as notificações? Esta ação não pode ser desfeita.')">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="text-xs sm:text-sm text-white bg-red-600 hover:bg-red-700 px-3 py-2 rounded-lg transition-colors">
-                    Limpar todas
-                </button>
-            </form>
-        </div>
+                <form method="POST" action="{{ route('notifications.destroyAll') }}" onsubmit="return confirm('Apagar TODAS as notificações? Esta ação não pode ser desfeita.')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="dh-btn !border !border-rose-500/40 !bg-rose-950/60 !py-2 !text-xs text-rose-200 sm:!text-sm hover:!bg-rose-900/70">
+                        Limpar todas
+                    </button>
+                </form>
+            </div>
         @endif
     </div>
 
     @if(session('status'))
-        <div class="bg-green-100 dark:bg-green-900 border border-green-400 dark:border-green-600 text-green-700 dark:text-green-200 px-4 py-3 rounded mb-4 text-sm sm:text-base">
+        <div class="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-200">
             {{ session('status') }}
         </div>
     @endif
 
     @if ($notifications->isEmpty())
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-8 text-center">
-            <p class="text-gray-600 dark:text-gray-400 text-sm sm:text-base">Você ainda não recebeu nenhuma notificação.</p>
-            <p class="text-xs text-gray-400 mt-2">Adicione jogos à wishlist para receber alertas de preço.</p>
+        <div class="dh-panel px-6 py-14 text-center">
+            <p class="font-semibold text-stone-200">Nenhuma notificação ainda</p>
+            <p class="mt-2 text-sm text-stone-400">Adicione jogos à wishlist para receber alertas de preço.</p>
+            <a href="{{ route('wishlist.index') }}" class="dh-btn-primary mt-6 inline-flex">Ir para wishlist</a>
         </div>
     @else
-        <ul class="space-y-3 sm:space-y-4">
+        <ul class="space-y-3">
             @foreach ($notifications as $notification)
-                <li class="bg-white dark:bg-gray-800 shadow-sm hover:shadow-md dark:shadow-gray-900/50 rounded-lg p-4 sm:p-5 border border-gray-200 dark:border-gray-700 transition-shadow {{ $notification->read ? 'opacity-80' : 'ring-1 ring-red-500/20' }}">
-                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 sm:gap-4">
-                        <div class="flex-1 min-w-0">
-                            <p class="{{ $notification->read ? 'text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100 font-semibold' }} text-sm sm:text-base break-words">
+                <li class="dh-panel p-4 sm:p-5 {{ $notification->read ? 'opacity-75' : 'ring-1 ring-rose-500/25' }}">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div class="min-w-0 flex-1">
+                            <p class="break-words text-sm sm:text-base {{ $notification->read ? 'text-stone-400' : 'font-semibold text-white' }}">
                                 {{ $notification->message }}
                             </p>
-                            <small class="text-gray-400 dark:text-gray-500 block mt-1 text-xs sm:text-sm">
+                            <p class="mt-1 text-xs text-stone-500">
                                 {{ $notification->created_at->diffForHumans() }}
-                            </small>
+                            </p>
                             @if ($notification->game)
-                                <a href="{{ route('games.show', $notification->game) }}" class="inline-block mt-2 text-xs sm:text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:underline font-medium">
+                                <a href="{{ route('games.show', $notification->game) }}" class="mt-2 inline-flex text-sm font-semibold text-rose-300 hover:text-rose-200">
                                     Ver jogo
                                 </a>
                             @endif
                         </div>
 
-                        <div class="flex flex-row sm:flex-col gap-2 items-stretch sm:items-end flex-shrink-0">
+                        <div class="flex shrink-0 flex-row gap-2 sm:flex-col sm:items-stretch">
                             @if (!$notification->read)
                                 <form method="POST" action="{{ route('notifications.read', $notification->id) }}" class="flex-1 sm:flex-none">
                                     @csrf
-                                    <button class="w-full sm:w-auto text-xs sm:text-sm text-white bg-green-500 hover:bg-green-600 dark:bg-green-600 dark:hover:bg-green-700 px-3 sm:px-4 py-2 rounded transition-colors whitespace-nowrap">
-                                        Marcar lida
-                                    </button>
+                                    <button class="dh-btn-ghost w-full !py-2 !text-xs sm:!text-sm">Marcar lida</button>
                                 </form>
                             @endif
 
                             <form method="POST" action="{{ route('notifications.destroy', $notification->id) }}" class="flex-1 sm:flex-none">
                                 @csrf
                                 @method('DELETE')
-                                <button class="w-full sm:w-auto text-xs sm:text-sm text-white bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700 px-3 sm:px-4 py-2 rounded transition-colors whitespace-nowrap">
+                                <button class="dh-btn w-full !border !border-rose-500/30 !bg-rose-950/40 !py-2 !text-xs text-rose-200 sm:!text-sm hover:!bg-rose-900/50">
                                     Excluir
                                 </button>
                             </form>

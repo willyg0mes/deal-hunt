@@ -39,7 +39,7 @@ $unreadBadge = '0';
                         height="36"
                         class="h-9 w-9 rounded-lg object-cover ring-1 ring-white/20 shadow-md shadow-black/30 group-hover:ring-red-300/50 transition"
                     />
-                    <span class="hidden sm:inline text-lg font-extrabold tracking-wide text-white">
+                    <span class="inline text-base font-extrabold tracking-wide text-white sm:text-lg">
                         Deal<span class="text-red-300">Hunt</span>
                     </span>
                 </a>

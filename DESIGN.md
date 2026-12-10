@@ -28,4 +28,7 @@ Montserrat 500–800. Titles extrabold, tight tracking. Prices tabular / bold em
 
 ## Layout
 Home: free strip → featured carousel → filters → staggered grid.  
-Show: media + dh-panel price CTA. Nav: refined crimson gradient, compact brand.
+Show: media + dh-panel price CTA + sticky buy bar on mobile.  
+Nav: refined crimson gradient, brand always visible.  
+Account: wishlist / notifications / profile use `dh-panel` + `x-game-card`.  
+Admin: Operate charcoal shell (`admin-card`, dark sidebar), crimson accent only on active/ops.

@@ -333,28 +333,26 @@ function isEnglishText($text) {
                                     @endphp
                                     <form method="POST" action="{{ route('wishlist.toggle', $game) }}" class="flex-1 wishlist-form" data-game-id="{{ $game->id }}">
                                         @csrf
-                                        <button type="submit" 
-                                            class="w-full px-4 py-2 rounded-lg shadow transition flex items-center justify-center gap-2 font-medium wishlist-btn {{ $isInWishlist ? 'bg-yellow-500 hover:bg-yellow-600 dark:bg-yellow-600 dark:hover:bg-yellow-700 text-white' : 'bg-gray-600 hover:bg-gray-700 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-200' }}"
+                                        <button type="submit"
+                                            class="dh-btn-ghost w-full wishlist-btn {{ $isInWishlist ? '!bg-amber-500 !border-amber-400 !text-white' : '' }}"
                                             data-in-wishlist="{{ $isInWishlist ? 'true' : 'false' }}">
-                                            <svg class="w-4 h-4" fill="{{ $isInWishlist ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
+                                            <svg class="h-4 w-4" fill="{{ $isInWishlist ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                                             </svg>
-                                            {{ $isInWishlist ? 'Na Wishlist' : 'Adicionar à Wishlist' }}
+                                            {{ $isInWishlist ? 'Na wishlist' : 'Wishlist' }}
                                         </button>
                                     </form>
                                 @else
-                                    <button onclick="showLoginPrompt()" 
-                                        class="flex-1 bg-gray-600 hover:bg-gray-700 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-200 font-medium px-4 py-2 rounded-lg shadow transition text-center flex items-center justify-center gap-2">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <button type="button" onclick="showLoginPrompt()" class="dh-btn-ghost flex-1">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                                         </svg>
-                                        Adicionar à Wishlist
+                                        Wishlist
                                     </button>
                                 @endauth
-                                
-                                <button onclick="shareGame()" 
-                                    class="flex-1 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 text-white font-medium px-4 py-2 rounded-lg shadow transition text-center flex items-center justify-center gap-2">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+                                <button type="button" onclick="shareGame()" class="dh-btn-ghost flex-1">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"/>
                                     </svg>
                                     Compartilhar
@@ -732,6 +730,21 @@ function isEnglishText($text) {
         </div>
     </div>
 </div>
+
+<div class="dh-sticky-buy">
+    <div class="mx-auto flex max-w-3xl items-center gap-3">
+        <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-semibold text-white">{{ $game->title }}</p>
+            <div class="mt-0.5">
+                <x-price-block :game="$game" />
+            </div>
+        </div>
+        <a href="{{ $game->best_url }}" target="_blank" rel="noopener noreferrer" class="dh-btn-primary shrink-0 !px-4 !py-2.5">
+            {{ $game->isCurrentlyFree() ? 'Pegar grátis' : 'Comprar' }}
+        </a>
+    </div>
+</div>
+<div class="h-24 lg:hidden" aria-hidden="true"></div>
 
 <!-- Modal para imagens -->
 <div id="imageModal" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center p-4" onclick="closeImageModal()">

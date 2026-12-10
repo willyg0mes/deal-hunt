@@ -192,3 +192,36 @@
         filter: none !important;
     }
 }
+
+/* Mobile / touch */
+@media (max-width: 639px) {
+    .dh-btn,
+    .dh-btn-primary,
+    .dh-btn-ghost {
+        min-height: 44px;
+    }
+
+    .dh-card-lift:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .dh-cover-zoom:hover img {
+        transform: none;
+    }
+}
+
+.dh-safe-bottom {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.dh-sticky-buy {
+    @apply fixed inset-x-0 bottom-0 z-40 border-t border-rose-500/20 bg-stone-950/95 px-4 py-3 backdrop-blur-md lg:hidden;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.45);
+}
+
+#toast-container {
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    right: max(1rem, env(safe-area-inset-right));
+}

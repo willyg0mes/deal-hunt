@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "createdAt": "2026-12-10T00:01:16.484Z",
+        "reason": "PRODUCT/DESIGN brand commitment: Montserrat is the DealHunt face"
+      }
+    ]
+  }
+}
