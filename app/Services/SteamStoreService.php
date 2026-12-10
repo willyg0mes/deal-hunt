@@ -540,8 +540,14 @@ class SteamStoreService
                 return $classic;
             }
 
+            // getAppDetails devolve o payload cru da Steam (header_image).
             $details = $this->getAppDetails($appId, 'english');
-            $header = is_array($details) ? ($details['background_image'] ?? null) : null;
+            $header = null;
+            if (is_array($details)) {
+                $header = $details['header_image']
+                    ?? $details['background_image']
+                    ?? null;
+            }
 
             if (is_string($header) && $header !== '' && filter_var($header, FILTER_VALIDATE_URL)) {
                 return $header;
