@@ -209,7 +209,7 @@
         }
 
         function bindSlideProgress(swiper, resolveBar) {
-            if (reduce || typeof resolveBar !== 'function') return;
+            if (typeof resolveBar !== 'function') return;
 
             const scope = swiper.el?.closest?.('.hero-stage, .featured-swiper-wrap') || swiper.el;
 

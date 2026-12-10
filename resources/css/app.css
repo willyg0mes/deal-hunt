@@ -639,10 +639,6 @@
         filter: none !important;
     }
 
-    .dh-slide-progress {
-        display: none !important;
-    }
-
     .dh-select-group:hover > .dh-game-card,
     .dh-free-rail:hover > a,
     .featuredSwiper:hover .featured-slide:not(:hover) .featured-card {
