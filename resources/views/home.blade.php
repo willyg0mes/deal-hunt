@@ -19,14 +19,14 @@
             />
             <div class="dh-stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 @foreach($freeNowGames as $freeGame)
-                <a href="{{ route('games.show', $freeGame) }}" class="dh-reveal dh-card-lift dh-cover-zoom group overflow-hidden rounded-2xl border border-sky-500/25 bg-stone-950/80">
-                    <div class="relative game-cover bg-black">
+                <a href="{{ route('games.show', $freeGame) }}" class="dh-reveal dh-card-lift dh-cover-zoom group overflow-hidden rounded-2xl border border-sky-500/30" style="background: var(--dh-card)">
+                    <div class="relative game-cover bg-stone-900">
                         <img src="{{ $freeGame->optimized_image }}" alt="{{ $freeGame->title }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy" width="460" height="215" onerror="this.onerror=null; this.src='{{ $freeGame->placeholderCoverUrl() }}';">
                         <span class="dh-badge-free-temp">Grátis agora</span>
                     </div>
                     <div class="p-3">
-                        <p class="line-clamp-2 text-sm font-semibold text-white transition group-hover:text-sky-300">{{ $freeGame->title }}</p>
-                        <p class="mt-1 text-xs font-medium text-emerald-400">Grátis · Steam</p>
+                        <p class="line-clamp-2 text-sm font-semibold transition group-hover:text-sky-600 dark:group-hover:text-sky-300" style="color: var(--dh-text)">{{ $freeGame->title }}</p>
+                        <p class="mt-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">Grátis · Steam</p>
                     </div>
                 </a>
                 @endforeach
@@ -161,12 +161,13 @@
 }
 .featured-card {
     display: block; overflow: hidden; border-radius: 1rem;
-    border: 1px solid rgba(225, 29, 72, 0.14);
-    background: #0c0a0a;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    border: 1px solid var(--dh-border);
+    background: var(--dh-card);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
     transition: box-shadow 0.5s ease, border-color 0.5s ease;
     text-decoration: none;
 }
+.dark .featured-card { box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
 .swiper-slide-active .featured-card,
 .swiper-slide-duplicate-active .featured-card {
     border-color: rgba(225, 29, 72, 0.45);
@@ -200,19 +201,19 @@
 }
 .featured-card-body { padding: 0.75rem 0.9rem 0.9rem; }
 .featured-card-body h2 {
-    margin: 0; color: #fff; font-size: 0.95rem; font-weight: 700;
+    margin: 0; color: var(--dh-text); font-size: 0.95rem; font-weight: 700;
     line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2;
     -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5rem;
 }
 .featured-prices { margin-top: 0.4rem; display: flex; align-items: baseline; gap: 0.5rem; }
-.featured-price { color: #34d399; font-size: 1.05rem; font-weight: 800; }
-.featured-price-old { color: #78716c; font-size: 0.75rem; text-decoration: line-through; }
+.featured-price { color: var(--dh-success); font-size: 1.05rem; font-weight: 800; }
+.featured-price-old { color: var(--dh-text-muted); font-size: 0.75rem; text-decoration: line-through; }
 .featured-nav {
     position: absolute; top: 42%; z-index: 20; display: none;
     align-items: center; justify-content: center;
     width: 2.6rem; height: 2.6rem; border-radius: 9999px;
-    border: 1px solid rgba(225, 29, 72, 0.25);
-    background: rgba(12, 10, 10, 0.9); color: #fafafa;
+    border: 1px solid var(--dh-border-strong);
+    background: color-mix(in srgb, var(--dh-bg-panel) 92%, transparent); color: var(--dh-text);
     backdrop-filter: blur(6px);
     transition: background 0.2s ease, transform 0.2s ease;
 }

@@ -9,8 +9,8 @@
 @endphp
 <div class="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
     <div>
-        <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Perfil</h1>
-        <p class="mt-1 text-sm text-stone-400">Conta, segurança e preferências</p>
+        <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl" style="color: var(--dh-text)">Perfil</h1>
+        <p class="mt-1 text-sm" style="color: var(--dh-text-muted)">Conta, segurança e preferências</p>
     </div>
 
     <div class="dh-panel flex flex-col items-center gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-6">

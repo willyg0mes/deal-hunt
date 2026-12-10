@@ -3,7 +3,33 @@
 @tailwind utilities;
 
 @layer base {
+    /* Light theme (html without .dark) */
     :root {
+        --dh-bg: #f5f2f1;
+        --dh-bg-elevated: #ffffff;
+        --dh-bg-panel: #ffffff;
+        --dh-border: rgba(190, 18, 60, 0.14);
+        --dh-border-strong: rgba(190, 18, 60, 0.28);
+        --dh-text: #1c1917;
+        --dh-text-muted: #78716c;
+        --dh-accent: #e11d48;
+        --dh-accent-deep: #be123c;
+        --dh-accent-soft: rgba(225, 29, 72, 0.1);
+        --dh-success: #059669;
+        --dh-sky: #0284c7;
+        --dh-nav-from: #7f1d1d;
+        --dh-nav-via: #9f1239;
+        --dh-nav-to: #be123c;
+        --dh-card: #ffffff;
+        --dh-cover-fade: rgba(28, 25, 23, 0.55);
+        --dh-ease: cubic-bezier(0.16, 1, 0.3, 1);
+        --dh-duration: 220ms;
+        --dh-duration-slow: 420ms;
+        color-scheme: light;
+    }
+
+    /* Dark theme — brand default */
+    .dark {
         --dh-bg: #0c0a0a;
         --dh-bg-elevated: #171212;
         --dh-bg-panel: #1c1414;
@@ -16,9 +42,12 @@
         --dh-accent-soft: rgba(225, 29, 72, 0.16);
         --dh-success: #34d399;
         --dh-sky: #38bdf8;
-        --dh-ease: cubic-bezier(0.16, 1, 0.3, 1);
-        --dh-duration: 220ms;
-        --dh-duration-slow: 420ms;
+        --dh-nav-from: #0c0a0a;
+        --dh-nav-via: #4c0519;
+        --dh-nav-to: #9f1239;
+        --dh-card: rgba(12, 10, 10, 0.88);
+        --dh-cover-fade: rgba(0, 0, 0, 0.7);
+        color-scheme: dark;
     }
 
     ::selection {
@@ -30,6 +59,21 @@
         outline: 2px solid var(--dh-accent);
         outline-offset: 2px;
     }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        overflow-x: hidden;
+        font-family: 'Montserrat', system-ui, sans-serif;
+        background: var(--dh-bg);
+        color: var(--dh-text);
+    }
 }
 
 @layer components {
@@ -38,31 +82,49 @@
     }
 
     .dh-shell {
-        @apply min-h-screen text-white antialiased;
+        @apply min-h-screen antialiased;
+        color: var(--dh-text);
+        background:
+            radial-gradient(1100px 520px at 8% -8%, var(--dh-accent-soft), transparent 55%),
+            radial-gradient(800px 420px at 92% 0%, rgba(127, 29, 29, 0.12), transparent 50%),
+            linear-gradient(180deg, var(--dh-bg-elevated) 0%, var(--dh-bg) 42%, var(--dh-bg) 100%);
+    }
+
+    .dark .dh-shell {
         background:
             radial-gradient(1200px 600px at 10% -10%, rgba(225, 29, 72, 0.22), transparent 55%),
             radial-gradient(900px 500px at 90% 0%, rgba(127, 29, 29, 0.28), transparent 50%),
             linear-gradient(180deg, #120a0a 0%, var(--dh-bg) 40%, #090707 100%);
-        color: var(--dh-text);
     }
 
     .dh-panel {
         @apply rounded-2xl border shadow-lg;
-        background: linear-gradient(160deg, rgba(28, 20, 20, 0.95), rgba(17, 12, 12, 0.92));
+        background: var(--dh-bg-panel);
         border-color: var(--dh-border);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.08);
+        color: var(--dh-text);
+    }
+
+    .dark .dh-panel {
+        background: linear-gradient(160deg, rgba(28, 20, 20, 0.95), rgba(17, 12, 12, 0.92));
         box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
     }
 
     .dh-input {
-        @apply w-full rounded-xl border px-3 py-2.5 text-sm text-white placeholder-stone-500 transition;
-        background: rgba(12, 10, 10, 0.75);
-        border-color: rgba(120, 113, 108, 0.45);
+        @apply w-full rounded-xl border px-3 py-2.5 text-sm transition;
+        color: var(--dh-text);
+        background: var(--dh-bg-elevated);
+        border-color: rgba(120, 113, 108, 0.35);
+    }
+
+    .dh-input::placeholder {
+        color: var(--dh-text-muted);
     }
 
     .dh-input:focus {
         @apply outline-none ring-2;
         border-color: transparent;
-        --tw-ring-color: rgba(225, 29, 72, 0.55);
+        --tw-ring-color: rgba(225, 29, 72, 0.45);
     }
 
     .dh-btn {
@@ -74,23 +136,24 @@
     .dh-btn-primary {
         @apply dh-btn text-white;
         background: linear-gradient(135deg, var(--dh-accent) 0%, var(--dh-accent-deep) 100%);
-        box-shadow: 0 10px 24px rgba(190, 18, 60, 0.35);
+        box-shadow: 0 10px 24px rgba(190, 18, 60, 0.28);
     }
 
     .dh-btn-primary:hover {
-        filter: brightness(1.08);
+        filter: brightness(1.06);
         transform: translateY(-1px);
     }
 
     .dh-btn-ghost {
-        @apply dh-btn border text-stone-200;
-        background: rgba(28, 20, 20, 0.7);
+        @apply dh-btn border;
+        color: var(--dh-text);
+        background: transparent;
         border-color: var(--dh-border);
     }
 
     .dh-btn-ghost:hover {
         border-color: var(--dh-border-strong);
-        background: rgba(225, 29, 72, 0.12);
+        background: var(--dh-accent-soft);
     }
 
     .dh-chip {
@@ -109,7 +172,56 @@
         @apply absolute bottom-2 left-2 rounded-md bg-sky-500 px-2.5 py-1 text-xs font-extrabold text-white shadow-lg;
     }
 
-    /* Motion */
+    .dh-nav {
+        background: linear-gradient(90deg, var(--dh-nav-from), var(--dh-nav-via), var(--dh-nav-to));
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .dh-drawer {
+        @apply fixed inset-y-0 right-0 z-[60] flex w-[min(100%,20rem)] flex-col border-l shadow-2xl;
+        background: var(--dh-bg-panel);
+        border-color: var(--dh-border);
+        color: var(--dh-text);
+    }
+
+    .dh-drawer-link {
+        @apply flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-sm font-semibold transition;
+        color: var(--dh-text);
+    }
+
+    .dh-drawer-link:hover,
+    .dh-drawer-link[aria-current="page"] {
+        background: var(--dh-accent-soft);
+        color: var(--dh-accent-deep);
+    }
+
+    .dark .dh-drawer-link:hover,
+    .dark .dh-drawer-link[aria-current="page"] {
+        color: #fecdd3;
+    }
+
+    .dh-page-btn {
+        @apply inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border px-3 text-sm font-semibold transition;
+        border-color: var(--dh-border);
+        color: var(--dh-text);
+        background: var(--dh-bg-panel);
+    }
+
+    .dh-page-btn:hover {
+        border-color: var(--dh-border-strong);
+        background: var(--dh-accent-soft);
+    }
+
+    .dh-page-btn-active {
+        @apply dh-page-btn border-transparent text-white;
+        background: linear-gradient(135deg, var(--dh-accent), var(--dh-accent-deep));
+    }
+
+    .dh-page-btn-disabled {
+        @apply dh-page-btn cursor-not-allowed opacity-45;
+    }
+
     .dh-reveal {
         opacity: 1;
         transform: none;
@@ -141,8 +253,12 @@
     }
 
     .dh-card-lift:hover {
-        transform: translateY(-4px);
+        transform: translateY(-3px);
         border-color: var(--dh-border-strong);
+        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.16);
+    }
+
+    .dark .dh-card-lift:hover {
         box-shadow: 0 22px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(225, 29, 72, 0.12);
     }
 
@@ -158,6 +274,12 @@
         @apply inline-block h-2 w-2 rounded-full bg-rose-500;
         box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55);
         animation: dh-pulse 2s infinite;
+    }
+
+    .dh-game-card {
+        @apply dh-reveal dh-card-lift flex flex-col overflow-hidden rounded-2xl border;
+        background: var(--dh-card);
+        border-color: var(--dh-border);
     }
 }
 
@@ -193,7 +315,6 @@
     }
 }
 
-/* Mobile / touch */
 @media (max-width: 639px) {
     .dh-btn,
     .dh-btn-primary,
@@ -216,9 +337,11 @@
 }
 
 .dh-sticky-buy {
-    @apply fixed inset-x-0 bottom-0 z-40 border-t border-rose-500/20 bg-stone-950/95 px-4 py-3 backdrop-blur-md lg:hidden;
+    @apply fixed inset-x-0 bottom-0 z-40 border-t px-4 py-3 backdrop-blur-md lg:hidden;
+    border-color: var(--dh-border);
+    background: color-mix(in srgb, var(--dh-bg-panel) 92%, transparent);
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.2);
 }
 
 #toast-container {

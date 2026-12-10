@@ -7,7 +7,7 @@
 @section('content')
 <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-8">
     <div class="mb-6">
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Todos os jogos</h1>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--dh-text)">Todos os jogos</h1>
         <p class="mt-1 text-sm text-stone-400">Catálogo completo com filtros avançados</p>
     </div>
 

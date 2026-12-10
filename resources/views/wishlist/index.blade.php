@@ -8,8 +8,8 @@
     <div class="dh-panel mb-6 p-4 sm:p-6">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Wishlist</h1>
-                <p class="mt-1 text-sm text-stone-400">
+                <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl" style="color: var(--dh-text)">Wishlist</h1>
+                <p class="mt-1 text-sm" style="color: var(--dh-text-muted)">
                     @if($games->isEmpty())
                         Adicione jogos para acompanhar quedas de preço.
                     @else

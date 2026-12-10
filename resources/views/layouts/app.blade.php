@@ -5,7 +5,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <script>window.LARAVEL_DEBUG = @json(config('app.debug'));</script>
+    <script>
+        window.LARAVEL_DEBUG = @json(config('app.debug'));
+        (function () {
+            try {
+                var saved = localStorage.getItem('darkMode');
+                var dark = saved === null ? true : saved === 'true';
+                document.documentElement.classList.toggle('dark', dark);
+            } catch (e) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
     @php
         $seoTitle = trim($__env->yieldContent('title')) ?: config('app.name', 'DealHunt');
         $seoDescription = trim($__env->yieldContent('meta_description'))
@@ -38,124 +49,21 @@
     <!-- Toastify CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
     <style>
-        :root {
-            --color-primary: #b91c1c;
-            /* vermelho do tema */
-            
-            /* Tema padrão (vermelho escuro) */
-            --bg-primary: #1f2937;
-            --bg-secondary: #374151;
-            --bg-tertiary: #4b5563;
-            --text-primary: #f9fafb;
-            --text-secondary: #e5e7eb;
-            --text-muted: #9ca3af;
-            --border-color: #6b7280;
-            --shadow-color: rgba(0, 0, 0, 0.3);
-        }
-
-        .dark {
-            /* Dark mode (ainda mais escuro) */
-            --bg-primary: #000000;
-            --bg-secondary: #0f172a;
-            --bg-tertiary: #1e293b;
-            --text-primary: #ffffff;
-            --text-secondary: #f1f5f9;
-            --text-muted: #cbd5e1;
-            --border-color: #334155;
-            --shadow-color: rgba(0, 0, 0, 0.8);
-        }
-
-        body {
-            overflow-x: hidden;
-            font-family: 'Montserrat', 'Figtree', sans-serif;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
-
-        .app-title {
-            font-family: 'Montserrat', 'Figtree', sans-serif;
-            letter-spacing: 1px;
-        }
-
-        @keyframes slide-in {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .animate-slide-in {
-            animation: slide-in 0.3s ease-out;
-        }
-
-        /* Estilos para as notificações individuais */
+        body { padding-top: 64px; }
         .notification-toast {
-            background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
-            border: 1px solid rgba(220, 38, 38, 0.3);
-            backdrop-filter: blur(10px);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #be123c 0%, #e11d48 100%);
+            border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.28);
             max-width: 320px;
-            min-width: 280px;
-            max-height: 150px; /* Limita altura máxima */
-            word-break: break-word;
+            min-width: 260px;
             border-radius: 0.75rem;
             pointer-events: auto;
             transform: translateX(100%);
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            overflow: hidden; /* Evita barras de rolagem */
-            box-sizing: border-box; /* Inclui padding e border no tamanho total */
-            position: relative; /* Para posicionamento correto */
+            transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), opacity 0.25s ease;
+            overflow: hidden;
         }
-
-        .notification-toast.show {
-            transform: translateX(0);
-        }
-
-        .notification-toast.hide {
-            transform: translateX(100%) translateY(-20px);
-            opacity: 0;
-        }
-
-        /* Dark mode para notificações */
-        .dark .notification-toast {
-            background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
-            border: 1px solid rgba(153, 27, 27, 0.3);
-        }
-
-        /* Evitar overflow global causado por toasts */
-        #toast-container {
-            overflow: visible !important;
-        }
-        
-        #toast-container .notification-toast {
-            text-overflow: ellipsis;
-            white-space: normal;
-        }
-
-        /* Garantir que conteúdo longo seja quebrado corretamente */
-        .notification-toast p {
-            hyphens: auto;
-            word-break: break-word;
-            overflow-wrap: break-word;
-        }
-
-        /* Botões da notificação */
-        .notification-btn {
-            transition: all 0.2s ease;
-            border-radius: 0.375rem;
-        }
-
-        .notification-btn:hover {
-            transform: scale(1.05);
-        }
-
-        /* Container das notificações - sem estilos visuais conflitantes */
+        .notification-toast.show { transform: translateX(0); }
+        .notification-toast.hide { transform: translateX(100%); opacity: 0; }
         #toast-container {
             position: fixed;
             bottom: 1.25rem;
@@ -166,35 +74,6 @@
             z-index: 9999;
             pointer-events: none;
             max-height: 90vh;
-            overflow-y: auto;
-        }
-        
-        /* Debug styles para garantir que o conteúdo apareça */
-        main {
-            display: block !important;
-            visibility: visible !important;
-            opacity: 1 !important;
-            z-index: 1 !important;
-        }
-        
-        /* Remover espaços desnecessários */
-        nav {
-            margin-bottom: 0 !important;
-        }
-        
-        main {
-            margin-top: 0 !important;
-            padding-top: 0 !important;
-        }
-        
-        /* Ajustes para navbar fixo */
-        body {
-            padding-top: 64px; /* altura do navbar */
-        }
-        
-        .sidebar-fixed {
-            top: 64px !important; /* ajustar para baixo do navbar */
-            height: calc(100vh - 64px) !important; /* altura total menos navbar */
         }
     </style>
 
@@ -202,20 +81,11 @@
 </head>
 
 <body class="dh-shell font-sans">
-        <div class="relative flex min-h-screen flex-col overflow-x-hidden">
-            @include('layouts.navigation')
-
-            <div class="flex flex-1 overflow-hidden">
-            @auth
-            <aside class="hidden w-64 shrink-0 overflow-y-auto border-r border-rose-500/10 bg-stone-950/50 backdrop-blur-sm lg:block">
-                @include('layouts.sidebar')
-            </aside>
-            @endauth
-
-            <main class="flex-1 overflow-x-hidden @auth xl:ml-0 @endauth">
-                @yield('content')
-            </main>
-        </div>
+    <div class="relative flex min-h-screen flex-col overflow-x-hidden">
+        @include('layouts.navigation')
+        <main class="flex-1 overflow-x-hidden">
+            @yield('content')
+        </main>
     </div>
 
     <!-- Toastify JS -->
@@ -596,45 +466,18 @@
     </script>
     @endauth
     
-    <!-- Modal de Login Personalizado -->
     <div id="loginModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="closeLoginModal()"></div>
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
-            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                    <div class="sm:flex sm:items-start">
-                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
-                            <svg class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                            </svg>
-                        </div>
-                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                            <h3 class="text-lg leading-6 font-medium text-gray-900">Login Necessário</h3>
-                            <div class="mt-2">
-                                <p class="text-sm text-gray-500">
-                                    Para acessar este recurso, você precisa estar logado em sua conta.
-                                </p>
-                                <p class="text-sm text-gray-500 mt-2">
-                                    Se você ainda não tem uma conta, pode criar uma gratuitamente!
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                    <a href="{{ route('login') }}" 
-                       class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm">
-                        Fazer Login
-                    </a>
-                    <a href="{{ route('register') }}" 
-                       class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
-                        Criar Conta
-                    </a>
-                    <button type="button" onclick="closeLoginModal()" 
-                            class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:w-auto sm:text-sm">
-                        Cancelar
-                    </button>
+        <div class="flex min-h-screen items-center justify-center px-4 py-8">
+            <div class="fixed inset-0 bg-black/60" onclick="closeLoginModal()"></div>
+            <div class="dh-panel relative z-10 w-full max-w-md p-5 sm:p-6">
+                <h3 class="text-lg font-bold" style="color: var(--dh-text)">Login necessário</h3>
+                <p class="mt-2 text-sm" style="color: var(--dh-text-muted)">
+                    Entre na sua conta para usar wishlist e alertas. Criar conta é grátis.
+                </p>
+                <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <button type="button" onclick="closeLoginModal()" class="dh-btn-ghost">Cancelar</button>
+                    <a href="{{ route('register') }}" class="dh-btn-ghost text-center">Criar conta</a>
+                    <a href="{{ route('login') }}" class="dh-btn-primary text-center">Entrar</a>
                 </div>
             </div>
         </div>

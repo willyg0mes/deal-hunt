@@ -16,7 +16,7 @@
     $showPrice = $showPrice ?? true;
     $stores = $stores ?? ($storeNames ?? collect());
     $inputClass = 'dh-input';
-    $labelClass = 'mb-1 block text-xs font-medium text-stone-400';
+    $labelClass = 'mb-1 block text-xs font-medium text-stone-500 dark:text-stone-400';
 @endphp
 
 @if($ajax)
@@ -74,10 +74,10 @@
     <div class="dh-panel p-4 sm:p-5">
         <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h2 class="text-lg font-extrabold tracking-tight text-white">Explorar ofertas</h2>
-                <p class="mt-0.5 text-xs text-stone-400">Busca, loja, categoria, preço e ordenação</p>
+                <h2 class="text-lg font-extrabold tracking-tight" style="color: var(--dh-text)">Explorar ofertas</h2>
+                <p class="mt-0.5 text-xs" style="color: var(--dh-text-muted)">Busca, loja, categoria, preço e ordenação</p>
             </div>
-            <button type="button" @click="clearFilters()" class="text-xs text-stone-400 underline-offset-2 hover:text-white hover:underline">
+            <button type="button" @click="clearFilters()" class="text-xs underline-offset-2 hover:underline" style="color: var(--dh-text-muted)">
                 Limpar filtros
             </button>
         </div>
@@ -159,11 +159,11 @@
 <form method="GET" action="{{ $action }}" class="dh-panel mb-6 p-4 sm:p-5">
     <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
-            <h2 class="text-lg font-bold text-white tracking-tight">Filtros</h2>
+            <h2 class="text-lg font-bold tracking-tight" style="color: var(--dh-text)">Filtros</h2>
             <p class="text-xs text-gray-400 mt-0.5">Refine a busca</p>
         </div>
         @if(request()->hasAny(\App\Support\GameCatalogQuery::filterKeys()))
-            <a href="{{ $action }}" class="text-xs text-gray-400 hover:text-white underline-offset-2 hover:underline">Limpar filtros</a>
+            <a href="{{ $action }}" class="text-xs underline-offset-2 hover:underline" style="color: var(--dh-text-muted)">Limpar filtros</a>
         @endif
     </div>
 

@@ -32,7 +32,15 @@ Route::middleware(['web'])->group(function () {
     Route::get('/games/{game}', [GameController::class, 'show'])->name('games.show');
 
     Route::middleware(['auth', 'verified'])->group(function () {
-        Route::get('/dashboard', fn() => view('dashboard'))->name('dashboard');
+        Route::get('/dashboard', function () {
+            $user = auth()->user();
+
+            return view('dashboard', [
+                'wishlistCount' => $user->wishlist()->count(),
+                'unreadCount' => $user->notifications()->where('read', false)->count(),
+                'wishlistGames' => $user->wishlist()->latest('games.updated_at')->take(6)->get(),
+            ]);
+        })->name('dashboard');
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

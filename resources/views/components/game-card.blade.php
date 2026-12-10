@@ -6,8 +6,8 @@
         : false;
 @endphp
 
-<article {{ $attributes->merge(['class' => 'dh-reveal dh-card-lift group flex flex-col overflow-hidden rounded-2xl border border-rose-500/10 bg-stone-950/80']) }}>
-    <a href="{{ route('games.show', $game) }}" class="dh-cover-zoom relative block w-full game-cover overflow-hidden bg-black">
+<article {{ $attributes->merge(['class' => 'dh-game-card group']) }}>
+    <a href="{{ route('games.show', $game) }}" class="dh-cover-zoom relative block w-full game-cover overflow-hidden bg-stone-900">
         <img
             src="{{ $game->optimized_image }}"
             alt="{{ $game->title }}"
@@ -18,58 +18,49 @@
             height="215"
             onerror="this.onerror=null; this.src='{{ $game->placeholderCoverUrl() }}';"
         />
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+        <div class="pointer-events-none absolute inset-0" style="background: linear-gradient(to top, var(--dh-cover-fade) 0%, transparent 55%);"></div>
         <x-deal-badge :game="$game" />
         <x-store-chip :game="$game" class="absolute top-2 right-2" />
     </a>
 
-    <div class="flex flex-1 flex-col gap-2 p-3.5 sm:p-4">
-        <h3 class="min-h-[2.5rem] text-sm sm:text-base font-bold leading-snug text-white line-clamp-2">
-            <a href="{{ route('games.show', $game) }}" class="hover:text-rose-300 transition-colors">{{ $game->title }}</a>
+    <div class="flex flex-1 flex-col gap-1.5 p-3 sm:p-3.5">
+        <h3 class="line-clamp-2 min-h-[2.4rem] text-sm font-bold leading-snug sm:text-[0.95rem]" style="color: var(--dh-text)">
+            <a href="{{ route('games.show', $game) }}" class="transition-colors hover:text-rose-500 dark:hover:text-rose-300">{{ $game->title }}</a>
         </h3>
 
-        @if($game->categories->count() > 0)
-            <div class="flex flex-wrap gap-1">
-                @foreach($game->categories->take(2) as $category)
-                    <span class="rounded bg-stone-800/90 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-stone-300">{{ $category->name }}</span>
-                @endforeach
-                @if($game->categories->count() > 2)
-                    <span class="text-[10px] text-stone-500">+{{ $game->categories->count() - 2 }}</span>
+        <div class="mt-auto space-y-2 pt-1">
+            <div class="flex items-end justify-between gap-2">
+                <x-price-block :game="$game" size="sm" />
+                @if(! $game->isCurrentlyFree() && $game->discount_percent > 0)
+                    <span class="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400">
+                        -{{ $game->discount_percent }}%
+                    </span>
                 @endif
             </div>
-        @endif
-
-        <div class="mt-auto border-t border-stone-800/80 pt-2">
-            <x-price-block :game="$game" class="mb-2" />
 
             @if(! $game->isCurrentlyFree() && $game->deal_ends_at)
-                <div class="mb-2 text-[11px] text-amber-400/90">
-                    @php
-                        $dealEndsAt = $game->deal_ends_at instanceof \Carbon\Carbon
-                            ? $game->deal_ends_at
-                            : \Carbon\Carbon::parse($game->deal_ends_at);
-                    @endphp
+                @php
+                    $dealEndsAt = $game->deal_ends_at instanceof \Carbon\Carbon
+                        ? $game->deal_ends_at
+                        : \Carbon\Carbon::parse($game->deal_ends_at);
+                @endphp
+                <p class="text-[10px] font-medium text-amber-600 dark:text-amber-400/90">
                     Até {{ $dealEndsAt->format('d/m H:i') }}
                     @if($dealEndsAt->isToday())
-                        <span class="font-semibold text-rose-400">(hoje)</span>
+                        · hoje
                     @elseif($dealEndsAt->isTomorrow())
-                        <span class="font-semibold text-amber-300">(amanhã)</span>
-                    @elseif($dealEndsAt->isFuture())
-                        @php $daysLeft = max(1, (int) ceil(now()->diffInDays($dealEndsAt))); @endphp
-                        @if($daysLeft <= 7)
-                            <span class="font-semibold text-amber-300">({{ $daysLeft }}d)</span>
-                        @endif
+                        · amanhã
                     @endif
-                </div>
+                </p>
             @elseif($game->isTemporarilyFreeActive() && $game->free_temporary_until)
-                <div class="mb-2 text-[11px] text-sky-400/90">
+                <p class="text-[10px] font-medium text-sky-600 dark:text-sky-400/90">
                     Free até {{ $game->free_temporary_until->format('d/m H:i') }}
-                </div>
+                </p>
             @endif
 
             <div class="flex gap-2">
-                <a href="{{ route('games.show', $game) }}" class="dh-btn-primary flex-1 !py-2 text-center text-sm">
-                    {{ $game->isCurrentlyFree() ? 'Detalhes' : 'Ver oferta' }}
+                <a href="{{ route('games.show', $game) }}" class="dh-btn-primary flex-1 !min-h-10 !rounded-lg !px-3 !py-2 text-center text-xs sm:text-sm">
+                    {{ $game->isCurrentlyFree() ? 'Pegar' : 'Oferta' }}
                 </a>
 
                 @auth
@@ -77,9 +68,10 @@
                         @csrf
                         <button
                             type="submit"
-                            class="dh-btn-ghost !px-3 !py-2 wishlist-btn {{ $isInWishlist ? '!bg-amber-500 !border-amber-400 !text-white' : '' }}"
+                            class="dh-btn-ghost !min-h-10 !rounded-lg !px-2.5 !py-2 wishlist-btn {{ $isInWishlist ? '!border-amber-400 !bg-amber-500 !text-white' : '' }}"
                             title="{{ $isInWishlist ? 'Remover da wishlist' : 'Adicionar à wishlist' }}"
                             data-in-wishlist="{{ $isInWishlist ? 'true' : 'false' }}"
+                            aria-label="{{ $isInWishlist ? 'Remover da wishlist' : 'Adicionar à wishlist' }}"
                         >
                             <span class="wishlist-icon">
                                 @if($isInWishlist)
@@ -91,7 +83,7 @@
                         </button>
                     </form>
                 @else
-                    <button type="button" onclick="showLoginPrompt()" class="dh-btn-ghost !px-3 !py-2" title="Faça login para adicionar à wishlist">
+                    <button type="button" onclick="showLoginPrompt()" class="dh-btn-ghost !min-h-10 !rounded-lg !px-2.5 !py-2" title="Faça login para adicionar à wishlist" aria-label="Adicionar à wishlist">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
                     </button>
                 @endauth
