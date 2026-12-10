@@ -19,15 +19,18 @@
                                 <a href="{{ route('games.show', $heroGame) }}" class="dh-hero group block rounded-none border-0">
                                     <div class="dh-img-shell is-loading absolute inset-0">
                                         <img
-                                            src="{{ $heroGame->optimized_image }}"
+                                            src="{{ $heroGame->hero_image }}"
+                                            @if($heroGame->hero_image_srcset) srcset="{{ $heroGame->hero_image_srcset }}" @endif
+                                            sizes="(max-width: 1600px) 100vw, 1600px"
                                             alt="{{ $heroGame->title }}"
-                                            class="h-full w-full object-cover object-center transition duration-700 group-hover:scale-[1.03] group-hover:brightness-110"
-                                            width="920"
-                                            height="430"
+                                            class="h-full w-full object-cover object-[center_20%] transition duration-700 group-hover:scale-[1.015] group-hover:brightness-105"
+                                            width="1920"
+                                            height="620"
                                             loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
                                             decoding="async"
+                                            fetchpriority="{{ $index === 0 ? 'high' : 'auto' }}"
                                             onload="this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');"
-                                            onerror="this.onerror=null; this.src='{{ $heroGame->placeholderCoverUrl() }}'; this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');"
+                                            onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='{{ $heroGame->optimized_image }}'; this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');"
                                         />
                                     </div>
                                     <div class="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/25 sm:bg-gradient-to-r sm:from-black/90 sm:via-black/55 sm:to-black/20"></div>

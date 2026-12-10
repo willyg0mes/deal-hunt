@@ -246,15 +246,83 @@ class Game extends Model
         return $imageUrl;
     }
 
+    /**
+     * Arte larga para hero/banner (~1920×620). Evita pixelar o header 460×215.
+     */
+    public function getHeroImageAttribute(): string
+    {
+        $appId = $this->resolveSteamAppId();
+        if ($appId) {
+            return self::steamLibraryHeroUrl($appId);
+        }
+
+        $imageUrl = trim((string) ($this->image ?? ''));
+        if ($imageUrl === '') {
+            return $this->placeholderHeroUrl();
+        }
+
+        if (str_contains($imageUrl, 'media.rawg.io')) {
+            $imageUrl = preg_replace('#/crop/\d+/\d+/#', '/crop/1280/720/', $imageUrl) ?? $imageUrl;
+            $imageUrl = str_replace('/scale-to-fit-down/', '/scale-to-fit/', $imageUrl);
+            $imageUrl = str_replace('/thumb/', '/', $imageUrl);
+
+            return $imageUrl;
+        }
+
+        return $this->optimized_image;
+    }
+
+    /**
+     * srcset do hero (1x library_hero + 2x quando Steam).
+     */
+    public function getHeroImageSrcsetAttribute(): ?string
+    {
+        $appId = $this->resolveSteamAppId();
+        if (! $appId) {
+            return null;
+        }
+
+        return self::steamLibraryHeroUrl($appId).' 1x, '.self::steamLibraryHeroUrl($appId, true).' 2x';
+    }
+
     public function placeholderCoverUrl(): string
     {
         return 'https://placehold.co/460x215/1a1a1a/ffffff?text='.urlencode((string) $this->title);
+    }
+
+    public function placeholderHeroUrl(): string
+    {
+        return 'https://placehold.co/1280x600/1a1a1a/ffffff?text='.urlencode((string) $this->title);
     }
 
     /**
      * Converte URLs Steam (capsule/tiny) no header padrão da loja.
      */
     protected function promoteSteamCoverUrl(string $url): ?string
+    {
+        $appId = $this->extractSteamAppIdFromUrl($url);
+        if ($appId) {
+            return self::steamHeaderUrl($appId);
+        }
+
+        return null;
+    }
+
+    public function resolveSteamAppId(): ?int
+    {
+        if (! empty($this->attributes['steam_app_id'])) {
+            return (int) $this->attributes['steam_app_id'];
+        }
+
+        $imageUrl = trim((string) ($this->attributes['image'] ?? ''));
+        if ($imageUrl !== '') {
+            return $this->extractSteamAppIdFromUrl($imageUrl);
+        }
+
+        return null;
+    }
+
+    protected function extractSteamAppIdFromUrl(string $url): ?int
     {
         $hosts = [
             'steamcdn-a.akamaihd.net',
@@ -279,7 +347,7 @@ class Game extends Model
 
         if (preg_match('#/(?:steam/)?apps/(\d+)/#i', $url, $matches)
             || preg_match('#apps/(\d+)#i', $url, $matches)) {
-            return self::steamHeaderUrl((int) $matches[1]);
+            return (int) $matches[1];
         }
 
         return null;
@@ -288,6 +356,13 @@ class Game extends Model
     public static function steamHeaderUrl(int $appId): string
     {
         return 'https://cdn.cloudflare.steamstatic.com/steam/apps/'.$appId.'/header.jpg';
+    }
+
+    public static function steamLibraryHeroUrl(int $appId, bool $retina = false): string
+    {
+        $file = $retina ? 'library_hero_2x.jpg' : 'library_hero.jpg';
+
+        return 'https://cdn.cloudflare.steamstatic.com/steam/apps/'.$appId.'/'.$file;
     }
 
     /**
