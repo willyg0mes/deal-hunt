@@ -204,18 +204,61 @@
         if (typeof Swiper === 'undefined') return;
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        function bootAutoplay(swiper) {
+        function keepAutoplayAlive(swiper) {
             if (!swiper?.autoplay) return;
-            swiper.autoplay.start();
+
+            let allowRun = true;
+            let pointerInside = false;
             const root = swiper.el;
-            if (!('IntersectionObserver' in window) || !root) return;
-            const io = new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) swiper.autoplay.start();
-                    else swiper.autoplay.stop();
-                });
-            }, { threshold: 0.2 });
-            io.observe(root);
+
+            const kick = () => {
+                if (!allowRun || document.hidden || pointerInside) return;
+                try {
+                    if (swiper.autoplay.paused) {
+                        swiper.autoplay.resume();
+                    }
+                    if (!swiper.autoplay.running) {
+                        swiper.autoplay.start();
+                    }
+                } catch (_) { /* ignore */ }
+            };
+
+            swiper.autoplay.start();
+
+            // Só para quando sai de verdade da viewport (evita stop falso na troca de slide)
+            if ('IntersectionObserver' in window && root) {
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        allowRun = entry.isIntersecting && entry.intersectionRatio > 0;
+                        if (allowRun) kick();
+                        else swiper.autoplay.stop();
+                    });
+                }, { threshold: 0, rootMargin: '0px' });
+                io.observe(root);
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) swiper.autoplay.stop();
+                else kick();
+            });
+
+            // Após cada troca, garante que o ciclo segue (bug do Swiper com loop/pause)
+            swiper.on('slideChangeTransitionEnd', kick);
+            swiper.on('autoplayStop', () => {
+                if (allowRun && !document.hidden && !pointerInside) {
+                    requestAnimationFrame(kick);
+                }
+            });
+
+            // Hover: pausa só enquanto o ponteiro está em cima; ao sair, retoma
+            root?.addEventListener('pointerenter', () => {
+                pointerInside = true;
+                if (swiper.autoplay.running) swiper.autoplay.pause();
+            });
+            root?.addEventListener('pointerleave', () => {
+                pointerInside = false;
+                kick();
+            });
         }
 
         function bindSlideProgress(swiper, resolveBar) {
@@ -233,7 +276,6 @@
             };
 
             swiper.on('autoplayTimeLeft', (_s, _time, percentage) => {
-                // percentage: 1 → 0 enquanto o delay do autoplay corre
                 setProgress(1 - percentage);
             });
             swiper.on('slideChangeTransitionStart', () => setProgress(0));
@@ -253,7 +295,8 @@
                 autoplay: heroCount > 1 ? {
                     delay: heroDelay,
                     disableOnInteraction: false,
-                    pauseOnMouseEnter: true,
+                    pauseOnMouseEnter: false,
+                    waitForTransition: true,
                 } : false,
                 pagination: {
                     el: '.hero-pagination',
@@ -265,7 +308,7 @@
                 },
             });
             if (heroCount > 1) {
-                bootAutoplay(hero);
+                keepAutoplayAlive(hero);
                 bindSlideProgress(hero, () => document.querySelector('[data-progress="hero"]'));
             }
         }
@@ -288,7 +331,8 @@
                 autoplay: slideCount > 1 ? {
                     delay: featuredDelay,
                     disableOnInteraction: false,
-                    pauseOnMouseEnter: true,
+                    pauseOnMouseEnter: false,
+                    waitForTransition: true,
                 } : false,
                 navigation: {
                     nextEl: '.featured-next',
@@ -305,12 +349,11 @@
                 },
             });
             if (slideCount > 1) {
-                bootAutoplay(featured);
+                keepAutoplayAlive(featured);
                 bindSlideProgress(featured, (swiper) => {
                     const active = swiper.slides?.[swiper.activeIndex];
                     return active?.querySelector?.('.dh-slide-progress') || null;
                 });
-                setTimeout(() => featured.autoplay?.start(), 400);
             }
         }
     });
