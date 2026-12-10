@@ -11,65 +11,67 @@
         @if($topGames->isNotEmpty())
         <section class="mb-8 sm:mb-10">
             <div class="hero-swiper-wrap relative">
-                <div class="swiper heroSwiper">
-                    <div class="swiper-wrapper">
-                        @foreach($topGames->take(10) as $index => $heroGame)
-                        <div class="swiper-slide">
-                            <a href="{{ route('games.show', $heroGame) }}" class="dh-hero group block">
-                                <div class="dh-img-shell is-loading absolute inset-0">
-                                    <img
-                                        src="{{ $heroGame->optimized_image }}"
-                                        alt="{{ $heroGame->title }}"
-                                        class="h-full w-full object-cover object-center transition duration-700 group-hover:scale-[1.03] group-hover:brightness-110"
-                                        width="920"
-                                        height="430"
-                                        loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
-                                        decoding="async"
-                                        onload="this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');"
-                                        onerror="this.onerror=null; this.src='{{ $heroGame->placeholderCoverUrl() }}'; this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');"
-                                    />
-                                </div>
-                                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/25 sm:bg-gradient-to-r sm:from-black/90 sm:via-black/55 sm:to-black/20"></div>
-
-                                <div class="relative z-[1] flex h-full min-h-[inherit] flex-col justify-end gap-3 p-4 sm:gap-4 sm:p-8 lg:p-10 lg:max-w-[58%]">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        @if($heroGame->discount_percent > 0)
-                                            <span class="rounded-md bg-emerald-500 px-2 py-1 text-[11px] font-extrabold text-white shadow sm:text-xs">-{{ $heroGame->discount_percent }}%</span>
-                                        @endif
-                                        <span class="rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white {{ $heroGame->store_color }}">{{ $heroGame->store_name }}</span>
+                <div class="hero-stage relative overflow-hidden rounded-3xl">
+                    <div class="swiper heroSwiper">
+                        <div class="swiper-wrapper">
+                            @foreach($topGames->take(10) as $index => $heroGame)
+                            <div class="swiper-slide">
+                                <a href="{{ route('games.show', $heroGame) }}" class="dh-hero group block rounded-none border-0">
+                                    <div class="dh-img-shell is-loading absolute inset-0">
+                                        <img
+                                            src="{{ $heroGame->optimized_image }}"
+                                            alt="{{ $heroGame->title }}"
+                                            class="h-full w-full object-cover object-center transition duration-700 group-hover:scale-[1.03] group-hover:brightness-110"
+                                            width="920"
+                                            height="430"
+                                            loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
+                                            decoding="async"
+                                            onload="this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');"
+                                            onerror="this.onerror=null; this.src='{{ $heroGame->placeholderCoverUrl() }}'; this.classList.add('is-ready'); this.parentElement.classList.remove('is-loading');"
+                                        />
                                     </div>
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/25 sm:bg-gradient-to-r sm:from-black/90 sm:via-black/55 sm:to-black/20"></div>
 
-                                    <h1 class="text-xl font-extrabold leading-snug tracking-tight text-white sm:text-3xl lg:text-4xl line-clamp-2 sm:line-clamp-3">
-                                        {{ $heroGame->title }}
-                                    </h1>
-
-                                    <div class="flex flex-wrap items-center gap-3 sm:gap-4">
-                                        <div class="min-w-0">
-                                            @if($heroGame->isCurrentlyFree())
-                                                <p class="text-2xl font-extrabold text-emerald-300 sm:text-3xl">Grátis</p>
-                                            @else
-                                                <div class="flex flex-wrap items-baseline gap-2">
-                                                    <span class="text-2xl font-extrabold tabular-nums text-emerald-300 sm:text-4xl">
-                                                        <x-price :price="$heroGame->sale_price" />
-                                                    </span>
-                                                    @if($heroGame->normal_price > $heroGame->sale_price)
-                                                        <span class="text-xs text-white/50 line-through tabular-nums sm:text-sm">
-                                                            <x-price :price="$heroGame->normal_price" />
-                                                        </span>
-                                                    @endif
-                                                </div>
+                                    <div class="relative z-[1] flex h-full min-h-[inherit] flex-col justify-end gap-3 p-4 sm:gap-4 sm:p-8 lg:p-10 lg:max-w-[58%]">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            @if($heroGame->discount_percent > 0)
+                                                <span class="rounded-md bg-emerald-500 px-2 py-1 text-[11px] font-extrabold text-white shadow sm:text-xs">-{{ $heroGame->discount_percent }}%</span>
                                             @endif
+                                            <span class="rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white {{ $heroGame->store_color }}">{{ $heroGame->store_name }}</span>
                                         </div>
-                                        <span class="inline-flex items-center rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-rose-900/40 transition group-hover:bg-rose-500 sm:px-5 sm:py-3">
-                                            {{ $heroGame->isCurrentlyFree() ? 'Pegar agora' : 'Ver oferta' }}
-                                        </span>
+
+                                        <h1 class="text-xl font-extrabold leading-snug tracking-tight text-white sm:text-3xl lg:text-4xl line-clamp-2 sm:line-clamp-3">
+                                            {{ $heroGame->title }}
+                                        </h1>
+
+                                        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                                            <div class="min-w-0">
+                                                @if($heroGame->isCurrentlyFree())
+                                                    <p class="text-2xl font-extrabold text-emerald-300 sm:text-3xl">Grátis</p>
+                                                @else
+                                                    <div class="flex flex-wrap items-baseline gap-2">
+                                                        <span class="text-2xl font-extrabold tabular-nums text-emerald-300 sm:text-4xl">
+                                                            <x-price :price="$heroGame->sale_price" />
+                                                        </span>
+                                                        @if($heroGame->normal_price > $heroGame->sale_price)
+                                                            <span class="text-xs text-white/50 line-through tabular-nums sm:text-sm">
+                                                                <x-price :price="$heroGame->normal_price" />
+                                                            </span>
+                                                        @endif
+                                                    </div>
+                                                @endif
+                                            </div>
+                                            <span class="inline-flex items-center rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-rose-900/40 transition group-hover:bg-rose-500 sm:px-5 sm:py-3">
+                                                {{ $heroGame->isCurrentlyFree() ? 'Pegar agora' : 'Ver oferta' }}
+                                            </span>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="dh-slide-progress" aria-hidden="true"><i></i></div>
-                            </a>
+                                </a>
+                            </div>
+                            @endforeach
                         </div>
-                        @endforeach
                     </div>
+                    <div class="dh-slide-progress dh-slide-progress--hero" data-progress="hero" aria-hidden="true"><span></span></div>
                 </div>
                 <div class="hero-pagination"></div>
                 <button type="button" class="hero-nav hero-prev" aria-label="Anterior">
@@ -146,13 +148,14 @@
                                             @endif
                                         </div>
                                     </div>
-                                    <div class="dh-slide-progress" aria-hidden="true"><i></i></div>
                                 </div>
                             </a>
                         </div>
                         @endforeach
                     </div>
                 </div>
+
+                <div class="dh-slide-progress" data-progress="featured" aria-hidden="true"><span></span></div>
 
                 <button type="button" class="featured-nav featured-prev" aria-label="Anterior">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
@@ -202,52 +205,55 @@
             io.observe(root);
         }
 
-        function bindSlideProgress(swiper, delayMs) {
-            if (reduce || !delayMs) return;
+        function bindSlideProgress(swiper, delayMs, barRoot) {
+            const fill = barRoot?.querySelector?.('span');
+            if (!fill || !delayMs) return;
 
-            const fillOf = (slide) => slide?.querySelector?.('.dh-slide-progress > i');
+            fill.style.setProperty('--dh-progress-ms', `${delayMs}ms`);
 
-            const resetAll = () => {
-                swiper.slides.forEach((slide) => {
-                    const fill = fillOf(slide);
-                    if (!fill) return;
-                    fill.style.transition = 'none';
-                    fill.style.width = '0%';
-                });
+            const restart = () => {
+                fill.classList.remove('is-running', 'is-paused');
+                // force reflow so animation restarts
+                void fill.offsetWidth;
+                if (!reduce) {
+                    fill.classList.add('is-running');
+                }
             };
 
-            const startActive = () => {
-                resetAll();
-                const active = swiper.slides[swiper.activeIndex];
-                const fill = fillOf(active);
-                if (!fill) return;
-                requestAnimationFrame(() => {
-                    requestAnimationFrame(() => {
-                        fill.style.transition = `width ${delayMs}ms linear`;
-                        fill.style.width = '100%';
-                    });
-                });
+            const pause = () => {
+                if (fill.classList.contains('is-running')) {
+                    fill.classList.add('is-paused');
+                }
             };
 
-            const freezeActive = () => {
-                const fill = fillOf(swiper.slides[swiper.activeIndex]);
-                if (!fill) return;
-                const width = getComputedStyle(fill).width;
-                fill.style.transition = 'none';
-                fill.style.width = width;
+            const resume = () => {
+                fill.classList.remove('is-paused');
+                if (!fill.classList.contains('is-running')) {
+                    restart();
+                }
             };
 
-            swiper.on('slideChangeTransitionStart', startActive);
-            swiper.on('autoplayStart', startActive);
-            swiper.on('autoplayResume', startActive);
-            swiper.on('autoplayPause', freezeActive);
-            swiper.on('autoplayStop', resetAll);
-            startActive();
+            const stop = () => {
+                fill.classList.remove('is-running', 'is-paused');
+            };
+
+            swiper.on('slideChangeTransitionStart', restart);
+            swiper.on('autoplayStart', restart);
+            swiper.on('autoplayResume', resume);
+            swiper.on('autoplayPause', pause);
+            swiper.on('autoplayStop', stop);
+            swiper.el?.addEventListener('pointerenter', pause);
+            swiper.el?.addEventListener('pointerleave', () => {
+                if (swiper.autoplay?.running) resume();
+            });
+
+            restart();
         }
 
         const heroEl = document.querySelector('.heroSwiper');
         if (heroEl) {
-            const heroCount = heroEl.querySelectorAll('.swiper-slide').length;
+            const heroCount = heroEl.querySelectorAll('.swiper-slide:not(.swiper-slide-duplicate)').length
+                || heroEl.querySelectorAll('.swiper-slide').length;
             const heroDelay = 5200;
             const hero = new Swiper('.heroSwiper', {
                 slidesPerView: 1,
@@ -268,9 +274,10 @@
                     prevEl: '.hero-prev',
                 },
             });
-            if (!reduce) {
+            const heroBar = document.querySelector('[data-progress="hero"]');
+            if (heroCount > 1) {
                 bootAutoplay(hero);
-                if (heroCount > 1) bindSlideProgress(hero, heroDelay);
+                bindSlideProgress(hero, heroDelay, heroBar);
             }
         }
 
@@ -308,10 +315,11 @@
                     1200: { slidesPerView: 3.15, spaceBetween: 22 },
                 },
             });
-            if (!reduce) {
+            const featuredBar = document.querySelector('[data-progress="featured"]');
+            if (slideCount > 1) {
                 bootAutoplay(featured);
-                if (slideCount > 1) bindSlideProgress(featured, featuredDelay);
-                setTimeout(() => featured.autoplay?.start(), 800);
+                bindSlideProgress(featured, featuredDelay, featuredBar);
+                setTimeout(() => featured.autoplay?.start(), 400);
             }
         }
     });
@@ -321,14 +329,35 @@
 .dh-hero {
     min-height: clamp(240px, 58vw, 380px);
     cursor: pointer;
-    transition: box-shadow 0.35s ease;
+    box-shadow: none !important;
 }
 @media (min-width: 640px) { .dh-hero { min-height: clamp(260px, 36vw, 400px); } }
-.dh-hero:hover {
-    box-shadow: 0 0 0 2px #66c0f4, 0 24px 56px rgba(0,0,0,0.45);
+
+.hero-stage {
+    box-shadow: none;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition: outline-color 0.25s ease;
+}
+.hero-stage:has(.dh-hero:hover) {
+    outline-color: #66c0f4;
 }
 
 .hero-swiper-wrap { position: relative; }
+.hero-stage .heroSwiper { overflow: hidden; }
+
+.featured-swiper-wrap .dh-slide-progress {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 2.85rem;
+    border-radius: 999px;
+}
+@media (min-width: 640px) {
+    .featured-swiper-wrap .dh-slide-progress {
+        left: 2.5rem;
+        right: 2.5rem;
+    }
+}
 .hero-pagination {
     display: flex; justify-content: center; gap: 0.35rem; margin-top: 0.75rem;
 }

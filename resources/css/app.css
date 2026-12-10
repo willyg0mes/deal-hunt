@@ -194,14 +194,15 @@
 
     .dh-hero {
         @apply relative overflow-hidden rounded-3xl border;
-        border-color: var(--dh-border);
+        border-color: rgba(255, 255, 255, 0.08);
         background: #1a1012;
-        box-shadow: 0 18px 48px rgba(42, 20, 24, 0.18);
+        box-shadow: none;
         min-height: clamp(220px, 42vw, 380px);
+        isolation: isolate;
     }
 
     .dark .dh-hero {
-        box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
+        box-shadow: none;
     }
 
     .dh-free-rail {
@@ -381,19 +382,34 @@
         left: 0;
         right: 0;
         bottom: 0;
-        z-index: 6;
-        height: 3px;
+        z-index: 25;
+        height: 4px;
         overflow: hidden;
-        background: rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.16);
         pointer-events: none;
+        border-radius: 0 0 1rem 1rem;
     }
 
-    .dh-slide-progress > i {
+    .dh-slide-progress--hero {
+        border-radius: 0 0 1.5rem 1.5rem;
+    }
+
+    .dh-slide-progress > span {
         display: block;
         height: 100%;
-        width: 0%;
-        background: linear-gradient(90deg, #66c0f4 0%, #e11d48 100%);
+        width: 100%;
+        transform: scaleX(0);
         transform-origin: left center;
+        background: linear-gradient(90deg, #66c0f4 0%, #e11d48 100%);
+        will-change: transform;
+    }
+
+    .dh-slide-progress > span.is-running {
+        animation: dh-progress-fill var(--dh-progress-ms, 5s) linear forwards;
+    }
+
+    .dh-slide-progress > span.is-paused {
+        animation-play-state: paused;
     }
 
     .dh-img-shell {
@@ -606,6 +622,11 @@
     100% { background-position: -100% 0; }
 }
 
+@keyframes dh-progress-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .dh-stagger > .dh-reveal,
     .dh-pulse-dot,
@@ -614,11 +635,14 @@
     .dh-btn-primary,
     .dh-skeleton,
     .dh-img-shell.is-loading::before,
-    .dh-slide-progress > i {
+    .dh-slide-progress > span {
         animation: none !important;
         transition: none !important;
-        transform: none !important;
         filter: none !important;
+    }
+
+    .dh-slide-progress > span {
+        transform: scaleX(0) !important;
     }
 
     .dh-select-group:hover > .dh-game-card,
